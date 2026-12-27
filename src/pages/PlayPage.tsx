@@ -5,6 +5,17 @@ import { ayahText, getSurah, SURAHS, type QuranText } from '../lib/quran.ts';
 import { buildIndex, makeRound, type AyahRef, type Question } from '../lib/quiz.ts';
 import { Bar, Star, WithQuran } from '../ui/parts.tsx';
 
+/** Long ayahs show only the words around the blank, so it is always on screen. */
+const CONTEXT_WORDS = 25;
+const tail = (s: string) => {
+  const words = s.split(' ');
+  return words.length > CONTEXT_WORDS ? `… ${words.slice(-CONTEXT_WORDS).join(' ')}` : s;
+};
+const head = (s: string) => {
+  const words = s.split(' ');
+  return words.length > CONTEXT_WORDS ? `${words.slice(0, CONTEXT_WORDS).join(' ')} …` : s;
+};
+
 type Source = 'mine' | 'amma' | 'one';
 
 const surahRefs = (id: number): AyahRef[] =>
@@ -163,9 +174,9 @@ function Round({ round, onDone }: { round: Question[]; onDone: (missed: Question
         </small>
       </div>
       <p className="quran prompt" lang="ar" dir="rtl">
-        {q.before}
+        {tail(q.before)}
         {q.mode !== 'next' && <> {blank}</>}
-        {q.after && ` ${q.after}`}
+        {q.after && ` ${head(q.after)}`}
       </p>
       <h1 className="ask">{{ ending: t.askEnding, gap: t.askGap, next: t.askNext }[q.mode]}</h1>
       <div className={q.mode === 'gap' ? 'options grid' : 'options'}>

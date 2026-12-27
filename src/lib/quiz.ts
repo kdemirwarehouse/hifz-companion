@@ -18,6 +18,8 @@ export interface Question extends AyahRef {
 export type Random = () => number;
 export const ROUND_LENGTH = 10;
 const OPTIONS = 4;
+/** Longer following ayahs would make four options too much to read. */
+const MAX_NEXT_WORDS = 30;
 
 function shuffle<T>(list: T[], random: Random): T[] {
   const out = [...list];
@@ -73,7 +75,8 @@ function modesFor(index: QuizIndex, at: number): Mode[] {
   const modes: Mode[] = [];
   if (entry.words.length >= 3) modes.push('gap');
   if (entry.words.length >= 4) modes.push('ending');
-  if (index.entries[at + 1]?.surah === entry.surah) modes.push('next');
+  const next = index.entries[at + 1];
+  if (next?.surah === entry.surah && next.words.length <= MAX_NEXT_WORDS) modes.push('next');
   return modes;
 }
 

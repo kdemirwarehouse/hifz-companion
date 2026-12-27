@@ -154,7 +154,7 @@ describe('quiz', () => {
         expect(new Set(q.options.map(skeleton)).size).toBe(4);
       }
     }
-    expect(made).toBeGreaterThan(17000);
+    expect(made).toBeGreaterThan(16000);
   }, 60_000);
   it('fills a round even from a tiny pool', () => {
     expect(makeRound(index, [{ surah: 108, ayah: 1 }], seeded(1))).toHaveLength(ROUND_LENGTH);
