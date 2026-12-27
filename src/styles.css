@@ -745,7 +745,7 @@ select {
   grid-template-columns: 1fr 1fr;
 }
 .option {
-  padding: 0.1rem 1rem;
+  padding: 0.1rem 1rem 0.5rem;
   border: 2px solid var(--line);
   border-radius: 0.75rem;
   background: var(--surface);
