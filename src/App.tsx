@@ -32,7 +32,10 @@ export function App() {
   const path = route.page === 'item' ? `item/${route.id}` : route.page;
   const dark = state.theme === 'dark';
 
-  useEffect(() => scrollTo(0, 0), [path]);
+  useEffect(() => {
+    // Braces matter: newer browsers return a promise here, which React would call as a cleanup.
+    scrollTo(0, 0);
+  }, [path]);
 
   const tab = (page: 'home' | 'lists' | 'play') => {
     const active = route.page === page || (page === 'lists' && ['item', 'add'].includes(route.page));
