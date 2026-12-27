@@ -1,0 +1,163 @@
+import { createHash } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import text from '../data/quran.json';
+import { addDays, daysBetween } from './dates.ts';
+import { currentStreak, getProgress, longestStreak, nextMilestone } from './progress.ts';
+import { buildIndex, makeQuestion, makeRound, ROUND_LENGTH, type Mode } from './quiz.ts';
+import { ayahText, basmala, searchSurahs, skeleton, SURAHS, TOTAL_AYAHS } from './quran.ts';
+import { dueItems, initialState, nextInterval, parseState, reduce, type Action } from './state.ts';
+
+const today = '2026-12-27';
+const start = initialState('tr', 'light');
+const run = (...actions: Action[]) => actions.reduce(reduce, start);
+const add = (surah: number, from: number, to: number, status: 'todo' | 'learning' | 'memorized' = 'todo') =>
+  ({ type: 'add', range: { surah, from, to }, status, today }) as const;
+
+function seeded(seed: number) {
+  return () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+}
+
+describe('Quran text', () => {
+  it('is exactly the imported file', () => {
+    const hash = createHash('sha256').update(JSON.stringify(text)).digest('hex');
+    expect(hash).toBe('bdd78c8a70a51035af82796084fcfe5c6a0b43b45197671fb558d63657645e9b');
+  });
+  it('has the right number of surahs and ayahs', () => {
+    expect(SURAHS).toHaveLength(114);
+    expect(TOTAL_AYAHS).toBe(6236);
+    SURAHS.forEach((s, i) => expect(text[i]).toHaveLength(s.ayahs));
+  });
+  it('separates the basmala without losing any text', () => {
+    for (const s of SURAHS) {
+      const head = basmala(text, s.id);
+      const first = ayahText(text, s.id, 1);
+      expect(head ? `${head} ${first}` : first).toBe(text[s.id - 1]![0]);
+      if (head) expect(skeleton(head)).toBe(skeleton(text[0]![0]!));
+    }
+  });
+  it('finds surahs without Turkish or Arabic marks', () => {
+    expect(searchSurahs('ihlas').map((s) => s.id)).toEqual([112]);
+    expect(searchSurahs('YASIN').map((s) => s.id)).toEqual([36]);
+    expect(searchSurahs('kıyamet').map((s) => s.id)).toEqual([75]);
+    expect(searchSurahs('67').map((s) => s.id)).toEqual([67]);
+  });
+});
+
+describe('dates', () => {
+  it('crosses month, year and daylight-saving boundaries', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2027-03-28', 1)).toBe('2027-03-29');
+    expect(daysBetween('2026-12-27', '2027-01-03')).toBe(7);
+  });
+});
+
+describe('lists', () => {
+  it('rejects duplicates and impossible ranges', () => {
+    expect(run(add(112, 1, 4), add(112, 1, 4), add(112, 1, 5), add(115, 1, 1)).items).toHaveLength(1);
+  });
+  it('moves an entry to memorized once its last ayah is known, and back', () => {
+    const id = '112:1-4';
+    let s = run(add(112, 1, 4));
+    for (const ayah of [1, 2, 3]) s = reduce(s, { type: 'toggleAyah', id, ayah, today });
+    expect(s.items[0]!.status).toBe('learning');
+    s = reduce(s, { type: 'toggleAyah', id, ayah: 4, today });
+    expect(s.items[0]).toMatchObject({ status: 'memorized', due: '2026-12-28' });
+    expect(s.activity[today]).toBe(4);
+    s = reduce(s, { type: 'toggleAyah', id, ayah: 4, today });
+    expect(s.items[0]).toMatchObject({ status: 'learning', due: null, known: [1, 2, 3] });
+    expect(s.activity[today]).toBe(3);
+  });
+  it('does not count prior knowledge as activity', () => {
+    const s = run(add(67, 1, 30), { type: 'knowUpTo', id: '67:1-30', ayah: 12, today });
+    expect(s.items[0]!.known).toHaveLength(12);
+    expect(s.activity).toEqual({});
+  });
+  it('spreads the first reviews of a bulk add', () => {
+    const s = run(add(112, 1, 4, 'memorized'), add(113, 1, 5, 'memorized'), add(114, 1, 6, 'memorized'));
+    expect(s.items.map((i) => i.due)).toEqual(['2026-12-28', '2026-12-29', '2026-12-30']);
+  });
+});
+
+describe('reviews', () => {
+  it('spaces easy ones out and brings hard ones back sooner', () => {
+    expect([1, 2, 4, 40].map((n) => nextInterval(n, 'easy'))).toEqual([2, 4, 8, 60]);
+    expect(nextInterval(8, 'hard')).toBe(4);
+    expect(nextInterval(30, 'forgot')).toBe(1);
+  });
+  it('lists only what is due', () => {
+    const s = run(add(112, 1, 4, 'memorized'), add(113, 1, 5, 'memorized'));
+    expect(dueItems(s.items, today)).toHaveLength(0);
+    expect(dueItems(s.items, '2026-12-28').map((i) => i.surah)).toEqual([112]);
+  });
+  it('is brought forward by a wrong game answer', () => {
+    const s = run(add(112, 1, 4, 'memorized'), { type: 'answer', correct: false, surah: 112, ayah: 2, today });
+    expect(dueItems(s.items, today)).toHaveLength(1);
+  });
+});
+
+describe('progress', () => {
+  it('counts an ayah once even when entries overlap', () => {
+    const s = run(add(2, 1, 286, 'memorized'), add(2, 255, 255, 'memorized'));
+    expect(getProgress(s, today)).toMatchObject({ ayahs: 286, completeSurahs: 1 });
+  });
+  it('keeps the streak alive until the day is over', () => {
+    const activity = { '2026-12-24': 1, '2026-12-25': 2, '2026-12-26': 1, '2026-12-20': 1 };
+    expect(currentStreak(activity, today)).toBe(3);
+    expect(currentStreak(activity, '2026-12-28')).toBe(0);
+    expect(longestStreak(activity)).toBe(3);
+  });
+  it('has no milestone after the whole Quran', () => {
+    expect(nextMilestone(0)).toEqual({ from: 0, to: 1 });
+    expect(nextMilestone(6236)).toBeNull();
+  });
+});
+
+describe('saved data', () => {
+  it('survives a round trip', () => {
+    const s = run(add(112, 1, 4, 'memorized'), add(67, 1, 30, 'learning'));
+    expect(parseState(JSON.parse(JSON.stringify(s)), start)).toEqual(s);
+  });
+  it('drops only the damaged parts', () => {
+    const good = run(add(112, 1, 4)).items[0];
+    const s = parseState({ items: [good, { surah: 999, from: 1, to: 2 }, null], theme: 'x', activity: 3 }, start);
+    expect(s.items).toHaveLength(1);
+    expect(s.theme).toBe('light');
+    expect(parseState('junk', start)).toEqual(start);
+  });
+});
+
+describe('quiz', () => {
+  const index = buildIndex(text);
+  it('makes fair questions for every ayah', () => {
+    const random = seeded(7);
+    let made = 0;
+    for (const { surah, ayah } of index.entries) {
+      for (const mode of ['ending', 'gap', 'next'] as Mode[]) {
+        const q = makeQuestion(index, { surah, ayah }, random, mode);
+        if (!q) continue;
+        made++;
+        const full = ayahText(text, surah, ayah);
+        const right = q.options[q.answer]!;
+        if (mode === 'next') {
+          expect(q.before).toBe(full);
+          expect(right).toBe(ayahText(text, surah, ayah + 1));
+        } else {
+          expect([q.before, right, q.after].filter(Boolean).join(' ')).toBe(full);
+          q.options.forEach((o, i) => {
+            const verse = skeleton([q.before, o, q.after].filter(Boolean).join(' '));
+            if (i !== q.answer) expect(index.verses.has(verse)).toBe(false);
+          });
+        }
+        expect(new Set(q.options.map(skeleton)).size).toBe(4);
+      }
+    }
+    expect(made).toBeGreaterThan(17000);
+  }, 60_000);
+  it('fills a round even from a tiny pool', () => {
+    expect(makeRound(index, [{ surah: 108, ayah: 1 }], seeded(1))).toHaveLength(ROUND_LENGTH);
+    expect(makeRound(index, [], seeded(1))).toEqual([]);
+  });
+});
