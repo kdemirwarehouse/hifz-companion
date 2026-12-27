@@ -3,6 +3,8 @@
 A phone-first web app for tracking Quran memorization: what you know, what you are learning and what
 comes next. In Turkish the app is called **Ezber Yoldaşı**.
 
+**Live app:** <https://hifz-companion-theta.vercel.app>
+
 | Today | Study | Game (dark) |
 | --- | --- | --- |
 | ![Today screen](docs/today.png) | ![Study screen](docs/study.png) | ![Game screen](docs/game-dark.png) |
@@ -37,8 +39,8 @@ npm run dev
 | `npm run build` | Type-check and build into `dist/` |
 | `npm run preview` | Serve the build locally |
 
-`dist/` is a static site and can be hosted anywhere. Once hosted, open it on a phone and use
-"Add to Home Screen" to launch it like an app.
+`dist/` is a static site. Vercel builds and publishes it on every push to `main`. Open the live app on a
+phone and use "Add to Home Screen" to launch it like an app.
 
 ## Where your data lives
 
