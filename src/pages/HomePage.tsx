@@ -31,7 +31,7 @@ export function HomePage() {
       <section className="hero">
         <Star value={progress.today / goal}>
           <b>{progress.today}</b>
-          <small>{t.steps(progress.today, goal)}</small>
+          <small>{t.ofSteps(goal)}</small>
         </Star>
         <h1>{cheer}</h1>
         <p className="streak">{progress.streak ? t.streak(progress.streak) : t.noStreak}</p>

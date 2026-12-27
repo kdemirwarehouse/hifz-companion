@@ -370,7 +370,7 @@ select {
   font-size: 0.65rem;
   font-variant-numeric: tabular-nums;
   color: var(--soft);
-  background: linear-gradient(to top, var(--teal-wash) var(--fill), var(--sunk) var(--fill));
+  background: linear-gradient(to top, color-mix(in srgb, var(--teal) 45%, var(--sunk)) var(--fill), var(--sunk) var(--fill));
 }
 .mosaic li.done {
   background: var(--teal);

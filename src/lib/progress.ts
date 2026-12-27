@@ -71,6 +71,6 @@ export function getBadges(progress: Progress, bestRound: number): Badge[] {
     ...list('ayahs', progress.ayahs, [1, 50, 250, 1000]),
     ...list('surahs', progress.completeSurahs, [1, 5, 10, 37]),
     ...list('streak', progress.longestStreak, [3, 7, 30, 100]),
-    ...list('round', bestRound, [10]),
+    ...list('round', bestRound, [5, 7, 9, 10]),
   ];
 }

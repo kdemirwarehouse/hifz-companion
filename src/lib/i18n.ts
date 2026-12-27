@@ -15,7 +15,7 @@ const tr = {
   switchLang: 'Switch to English',
 
   goalToday: 'Bugünkü hedef',
-  steps: (n: number, goal: number) => `${n} / ${goal} adım`,
+  ofSteps: (goal: number) => `/ ${goal} adım`,
   stepsHelp: 'Her yeni ayet, her tekrar ve oyundaki her doğru cevap bir adım sayılır.',
   goalLess: 'Hedefi azalt',
   goalMore: 'Hedefi artır',
@@ -45,7 +45,7 @@ const tr = {
       ayahs: b.goal === 1 ? 'İlk ayet' : `${b.goal} ayet`,
       surahs: b.goal === 1 ? 'İlk sure' : `${b.goal} sure`,
       streak: `${b.goal} gün seri`,
-      round: 'Hatasız tur',
+      round: b.goal === 10 ? 'Hatasız tur' : `Turda ${b.goal} doğru`,
     })[b.kind],
   earned: 'kazanıldı',
 
@@ -151,7 +151,7 @@ const en: Strings = {
   switchLang: "Türkçe'ye geç",
 
   goalToday: "Today's goal",
-  steps: (n, goal) => `${n} / ${goal} steps`,
+  ofSteps: (goal) => `/ ${plural(goal, 'step')}`,
   stepsHelp: 'Every new ayah, every review and every right answer in the game is one step.',
   goalLess: 'Lower the goal',
   goalMore: 'Raise the goal',
@@ -181,7 +181,7 @@ const en: Strings = {
       ayahs: b.goal === 1 ? 'First ayah' : `${b.goal} ayahs`,
       surahs: b.goal === 1 ? 'First surah' : `${b.goal} surahs`,
       streak: `${b.goal}-day streak`,
-      round: 'Perfect round',
+      round: b.goal === 10 ? 'Perfect round' : `${b.goal} right in a round`,
     })[b.kind],
   earned: 'earned',
 

@@ -27,6 +27,8 @@ export function ItemPage({ id }: { id: string }) {
 
   const surah = getSurah(item.surah);
   const name = surahName(surah, state.lang);
+  const range = rangeLabel(item, surah.ayahs, state.lang);
+  const isWhole = item.from === 1 && item.to === surah.ayahs;
   const setStatus = (status: Status) => dispatch({ type: 'setStatus', id, status, today });
   const limit = Number(upTo);
   const limitOk = Number.isInteger(limit) && limit >= item.from && limit <= item.to;
@@ -39,7 +41,7 @@ export function ItemPage({ id }: { id: string }) {
         </a>
         <h1>
           {name}
-          <small>{rangeLabel(item, surah.ayahs, state.lang)}</small>
+          <small>{range}</small>
         </h1>
         <span className="ar-name big" lang="ar" dir="rtl">
           {surah.ar}
@@ -49,7 +51,7 @@ export function ItemPage({ id }: { id: string }) {
       {item.status === 'memorized' ? (
         openedAs !== 'memorized' && (
           <p className="celebrate" role="status">
-            {t.completed(name)}
+            {t.completed(isWhole ? name : `${name}, ${range}`)}
           </p>
         )
       ) : (
