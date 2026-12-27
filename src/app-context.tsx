@@ -36,10 +36,19 @@ function load(): State {
     navigator.language.toLowerCase().startsWith('tr') ? 'tr' : 'en',
     matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
   );
+  let saved: string | null = null;
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    saved = localStorage.getItem(STORAGE_KEY);
     return saved ? parseState(JSON.parse(saved), fallback) : fallback;
   } catch {
+    // Unreadable data is about to be overwritten, so keep a copy that could be recovered.
+    if (saved) {
+      try {
+        localStorage.setItem(`${STORAGE_KEY}-damaged`, saved);
+      } catch {
+        // Storage is unavailable; the save warning covers this.
+      }
+    }
     return fallback;
   }
 }
