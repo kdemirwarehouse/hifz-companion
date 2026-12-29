@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useApp } from '../app-context.tsx';
 import { Icon } from '../ui/parts.tsx';
 import { tourSteps, type TourStep } from '../ui/tour-steps.tsx';
@@ -6,6 +6,9 @@ import { tourSteps, type TourStep } from '../ui/tour-steps.tsx';
 /** Time to look around, and to read the text at an unhurried pace. */
 const LOOK_MS = 3500;
 const PER_LETTER_MS = 55;
+
+/** A shorter touch is a tap; a longer one only holds the story still. */
+const TAP_MS = 300;
 
 const readingTime = (step: TourStep) =>
   LOOK_MS +
@@ -17,10 +20,37 @@ export function TourPage({ onClose }: { onClose: () => void }) {
   const steps = tourSteps(t, state.lang, account.status !== 'closed');
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
+  const pressed = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const step = steps[index]!;
   const last = index === steps.length - 1;
   const next = () => (last ? onClose() : setIndex(index + 1));
+  const previous = () => setIndex(Math.max(0, index - 1));
+
+  const press = () => {
+    pressed.current = Date.now();
+    setHeld(true);
+  };
+  /** As in stories: a tap on the left goes back, elsewhere it goes on. */
+  const release = (e: PointerEvent) => {
+    setHeld(false);
+    if (Date.now() - pressed.current > TAP_MS) return;
+    if (e.clientX < innerWidth / 3) previous();
+    else if (!last) next();
+  };
+
+  const onKey = useRef<(key: string) => void>(() => {});
+  onKey.current = (key) => {
+    if (key === 'Escape') onClose();
+    if (key === 'ArrowRight' && !last) next();
+    if (key === 'ArrowLeft') previous();
+  };
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => onKey.current(e.key);
+    addEventListener('keydown', listen);
+    return () => removeEventListener('keydown', listen);
+  }, []);
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -35,7 +65,7 @@ export function TourPage({ onClose }: { onClose: () => void }) {
               <i
                 style={{
                   animationDuration: `${readingTime(step)}ms`,
-                  animationPlayState: paused ? 'paused' : 'running',
+                  animationPlayState: paused || held ? 'paused' : 'running',
                 }}
                 // The last feature stays until the person is ready to start.
                 onAnimationEnd={() => !last && next()}
@@ -57,7 +87,15 @@ export function TourPage({ onClose }: { onClose: () => void }) {
           <Icon name="cross" />
         </button>
       </div>
-      <div className="tour-step" key={index}>
+      <div
+        className="tour-step"
+        key={index}
+        onPointerDown={press}
+        onPointerUp={release}
+        onPointerCancel={() => setHeld(false)}
+        onPointerLeave={() => setHeld(false)}
+        onContextMenu={(e) => e.preventDefault()}
+      >
         <h1 ref={heading} tabIndex={-1}>
           {step.title}
         </h1>
