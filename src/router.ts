@@ -10,6 +10,14 @@ export const go = (path: string) => {
   location.hash = path;
 };
 
+let previous = '';
+addEventListener('hashchange', (e) => {
+  previous = new URL(e.oldURL).hash;
+});
+
+/** Where a study page's back button leads: today if it was opened from there, else the lists. */
+export const cameFromHome = () => parse(previous).page === 'home' && history.length > 1;
+
 function parse(hash: string): Route {
   const [page, id] = hash.replace(/^#\/?/, '').split('/');
   if (page === 'item' && id) return { page, id };
