@@ -10,6 +10,8 @@ const PATHS = {
   play: 'M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5',
   listen: 'M8 5.5v13l10.5-6.5z',
   pause: 'M7 6h3.5v12H7zM13.5 6H17v12h-3.5z',
+  previous: 'M7 6v12M18 6v12L9 12z',
+  skip: 'M17 6v12M6 6v12l9-6z',
   stop: 'M7 7h10v10H7z',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
