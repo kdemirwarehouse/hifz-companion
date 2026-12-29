@@ -333,12 +333,48 @@ select {
   display: grid;
   justify-items: center;
 }
-.hero,
+main > .hero {
+  flex-direction: row;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0;
+}
+.hero > .star {
+  flex: none;
+  width: 8.25rem;
+}
+.hero .star-inner b {
+  font-size: 2.4rem;
+}
+.hero-text {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.hero h1 {
+  font-size: 1.3rem;
+}
+.goal-edit {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.goal-edit .icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
 .finish {
   text-align: center;
   align-items: center;
 }
-.hero > .star,
 .finish > .star {
   width: 11.5rem;
 }
@@ -354,6 +390,7 @@ select {
 .goal {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.75rem;
 }
 .finish {
@@ -367,6 +404,19 @@ select {
 }
 
 /* Home */
+.all-done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: var(--teal-wash);
+  font-weight: 600;
+}
+.all-done .icon {
+  color: var(--teal);
+}
 .review-call {
   flex-direction: row;
   align-items: center;
@@ -441,20 +491,37 @@ select {
 }
 .mosaic {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(10, 1fr);
   gap: 0.25rem;
 }
-.mosaic li {
+.mosaic button {
   display: grid;
   place-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
   aspect-ratio: 1;
   border-radius: 0.25rem;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   color: var(--soft);
   background: linear-gradient(to top, color-mix(in srgb, var(--teal) 45%, var(--sunk)) var(--fill), var(--sunk) var(--fill));
 }
-.mosaic li.done {
+.mosaic [aria-pressed='true'] {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+.tile-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.5rem;
+}
+.tile-info .grow {
+  display: grid;
+  gap: 0.25rem;
+}
+.mosaic .done {
   background: var(--teal);
   color: var(--on-teal);
   font-weight: 700;
@@ -531,6 +598,17 @@ select {
   gap: 0.6rem;
   padding: 0.9rem 1rem;
   border-radius: inherit;
+}
+.onward {
+  display: flex;
+  align-items: center;
+}
+.onward .grow {
+  display: grid;
+  gap: 0.6rem;
+}
+.onward > .icon {
+  color: var(--soft);
 }
 .card-actions {
   display: flex;

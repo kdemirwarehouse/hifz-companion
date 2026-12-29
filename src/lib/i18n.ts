@@ -45,6 +45,7 @@ const tr = {
   weakRound: 'Bu ayetlerle oyna',
   weakDone: 'Artık sağlam',
   continueTitle: 'Kaldığın yer',
+  open: 'Aç',
   seeAll: (n: number) => `Tümünü gör (${n})`,
   nextUp: 'Sıradaki',
 
@@ -242,6 +243,7 @@ const en: Strings = {
   weakRound: 'Play with these ayahs',
   weakDone: 'Solid now',
   continueTitle: 'Where you left off',
+  open: 'Open',
   seeAll: (n) => `See all (${n})`,
   nextUp: 'Next up',
 
