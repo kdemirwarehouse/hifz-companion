@@ -10,6 +10,7 @@ import { ItemPage } from './pages/ItemPage.tsx';
 import { ListsPage } from './pages/ListsPage.tsx';
 import { PlayPage } from './pages/PlayPage.tsx';
 import { ReviewPage } from './pages/ReviewPage.tsx';
+import { TourPage } from './pages/TourPage.tsx';
 import { WeakPage } from './pages/WeakPage.tsx';
 import { useRoute, type Route } from './router.ts';
 import { Icon } from './ui/parts.tsx';
@@ -35,6 +36,8 @@ function Page({ route }: { route: Route }) {
       return <AccountPage />;
     case 'weak':
       return <WeakPage />;
+    case 'tour':
+      return null;
     case 'item':
       return <ItemPage key={route.id} id={route.id} />;
   }
@@ -65,6 +68,7 @@ export function App() {
     backup: t.backupTitle,
     weak: t.weakTitle,
     account: t.account,
+    tour: t.tour,
     item: surah ? surahName(getSurah(surah), state.lang) : '',
   }[route.page];
   useEffect(() => {
@@ -92,6 +96,16 @@ export function App() {
       </a>
     );
   };
+
+  // Fills the screen: the tabs and the header stay out of the way.
+  if (route.page === 'tour') {
+    return (
+      <>
+        <Opening />
+        <TourPage onClose={() => location.replace('#/')} />
+      </>
+    );
+  }
 
   return (
     <PlayerContext value={player}>
