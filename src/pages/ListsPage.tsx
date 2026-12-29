@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../app-context.tsx';
 import { dueLabel } from '../lib/i18n.ts';
 import type { Status } from '../lib/state.ts';
+import { Sources } from '../ui/Sources.tsx';
 import { Icon, ItemProgress, ItemTitle } from '../ui/parts.tsx';
 
 const ORDER: Status[] = ['memorized', 'learning', 'todo'];
@@ -84,6 +85,7 @@ export function ListsPage() {
       <a className="btn plain backup-link" href="#/tour">
         {t.tour}
       </a>
+      <Sources />
     </>
   );
 }

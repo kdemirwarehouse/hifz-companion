@@ -130,7 +130,8 @@ verification.
 
 The ayah translations are from [QuranEnc.com](https://quranenc.com) (Ali Özek and others in Turkish,
 Saheeh International in English) and the hadiths from [HadeethEnc.com](https://hadeethenc.com), all
-unmodified. Everywhere else the app shows ayahs in Arabic only.
+unmodified. The home page names the surah and the hadith collections; the credits are under **Sources**
+at the end of My lists. Everywhere else the app shows ayahs in Arabic only.
 
 ## Recitations
 
