@@ -335,6 +335,21 @@ select {
   border-radius: 1rem;
   background: var(--gold-wash);
 }
+.review-call.weak-call {
+  background: var(--red-wash);
+}
+.weak-call .btn.quiet {
+  border-color: currentColor;
+}
+.weak-ayah {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+}
+.weak-ayah .quran {
+  justify-self: stretch;
+}
 .total {
   font-size: 1.5rem;
   font-weight: 700;

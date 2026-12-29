@@ -3,6 +3,7 @@ import { useApp } from '../app-context.tsx';
 import { surahName } from '../lib/i18n.ts';
 import { ayahText, getSurah, SURAHS, type QuranText } from '../lib/quran.ts';
 import { buildIndex, makeRound, type AyahRef, type Question } from '../lib/quiz.ts';
+import { weakAyahs } from '../lib/state.ts';
 import { Bar, Star, WithQuran } from '../ui/parts.tsx';
 
 /** Long ayahs show only the words around the blank, so it is always on screen. */
@@ -16,20 +17,26 @@ const head = (s: string) => {
   return words.length > CONTEXT_WORDS ? `${words.slice(0, CONTEXT_WORDS).join(' ')} …` : s;
 };
 
-type Source = 'mine' | 'amma' | 'one';
+type Source = 'mine' | 'weak' | 'amma' | 'one';
 
 const surahRefs = (id: number): AyahRef[] =>
   Array.from({ length: getSurah(id).ayahs }, (_, i) => ({ surah: id, ayah: i + 1 }));
 
-export function PlayPage() {
-  return <WithQuran>{(text) => <Game text={text} />}</WithQuran>;
+export function PlayPage({ startWithWeak }: { startWithWeak: boolean }) {
+  return <WithQuran>{(text) => <Game text={text} startWithWeak={startWithWeak} />}</WithQuran>;
 }
 
-function Game({ text }: { text: QuranText }) {
+function Game({ text, startWithWeak }: { text: QuranText; startWithWeak: boolean }) {
   const { state, dispatch, t } = useApp();
   const index = useMemo(() => buildIndex(text), [text]);
   const mine = state.items.flatMap((i) => i.known.map((ayah) => ({ surah: i.surah, ayah })));
-  const [source, setSource] = useState<Source>(mine.length > 0 ? 'mine' : 'amma');
+  const weak = weakAyahs(state);
+  const [chosen, setSource] = useState<Source>(
+    startWithWeak ? 'weak' : mine.length > 0 ? 'mine' : 'amma',
+  );
+  // A good round can empty the weak list while it is still the chosen source.
+  const source =
+    chosen === 'weak' && weak.length === 0 ? (mine.length > 0 ? 'mine' : 'amma') : chosen;
   const [surah, setSurah] = useState(112);
   const [round, setRound] = useState<Question[] | null>(null);
   const [roundNumber, setRoundNumber] = useState(0);
@@ -39,9 +46,11 @@ function Game({ text }: { text: QuranText }) {
     const pool =
       source === 'mine'
         ? [...new Map(mine.map((r) => [`${r.surah}:${r.ayah}`, r])).values()]
-        : source === 'one'
-          ? surahRefs(surah)
-          : SURAHS.slice(77).flatMap((s) => surahRefs(s.id));
+        : source === 'weak'
+          ? weak
+          : source === 'one'
+            ? surahRefs(surah)
+            : SURAHS.slice(77).flatMap((s) => surahRefs(s.id));
     const questions = makeRound(index, pool, Math.random);
     if (questions.length === 0) return;
     setMisses(null);
@@ -119,11 +128,20 @@ function Game({ text }: { text: QuranText }) {
       {state.bestRound > 0 && <p className="streak">{t.best(state.bestRound)}</p>}
       <fieldset className="choices">
         <legend>{t.source}</legend>
-        {option('mine', mine.length > 0 ? t.sourceMine : `${t.sourceMine} (${t.sourceMineEmpty})`, mine.length === 0)}
+        {option(
+          'mine',
+          mine.length > 0 ? t.sourceMine : `${t.sourceMine} (${t.sourceMineEmpty})`,
+          mine.length === 0,
+        )}
+        {weak.length > 0 && option('weak', t.sourceWeak(weak.length))}
         {option('amma', t.sourceAmma)}
         {option('one', t.sourceOne)}
         {source === 'one' && (
-          <select aria-label={t.sourceOne} value={surah} onChange={(e) => setSurah(Number(e.target.value))}>
+          <select
+            aria-label={t.sourceOne}
+            value={surah}
+            onChange={(e) => setSurah(Number(e.target.value))}
+          >
             {SURAHS.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.id}. {surahName(s, state.lang)}
@@ -168,7 +186,11 @@ function Round({ round, onDone }: { round: Question[]; onDone: (missed: Question
   return (
     <div className="round">
       <div className="round-head">
-        <Bar value={at + (answered ? 1 : 0)} max={round.length} label={t.question(at + 1, round.length)} />
+        <Bar
+          value={at + (answered ? 1 : 0)}
+          max={round.length}
+          label={t.question(at + 1, round.length)}
+        />
         <small>
           {t.question(at + 1, round.length)} · {surahName(getSurah(q.surah), state.lang)}
         </small>

@@ -2,7 +2,7 @@ import { useApp } from '../app-context.tsx';
 import { surahName } from '../lib/i18n.ts';
 import { getBadges, getProgress, nextMilestone } from '../lib/progress.ts';
 import { SURAHS } from '../lib/quran.ts';
-import { dueItems, GOAL_LIMITS } from '../lib/state.ts';
+import { dueItems, GOAL_LIMITS, weakAyahs } from '../lib/state.ts';
 import { Bar, Icon, ItemProgress, ItemTitle, Star } from '../ui/parts.tsx';
 
 export function HomePage() {
@@ -11,6 +11,7 @@ export function HomePage() {
   const { dailyGoal: goal } = state;
   const left = goal - progress.today;
   const due = dueItems(state.items, today);
+  const weak = weakAyahs(state).length;
   const learning = state.items.filter((i) => i.status === 'learning');
   const upNext = state.items.find((i) => i.status === 'todo');
   const milestone = nextMilestone(progress.ayahs);
@@ -75,6 +76,18 @@ export function HomePage() {
         </section>
       ) : (
         <p className="note">{t.reviewNone}</p>
+      )}
+
+      {weak > 0 && (
+        <section className="review-call weak-call">
+          <div>
+            <h2>{t.weakTitle}</h2>
+            <p>{t.weakCount(weak)}</p>
+          </div>
+          <a className="btn quiet" href="#/weak">
+            {t.weakSee}
+          </a>
+        </section>
       )}
 
       {(learning.length > 0 || upNext) && (

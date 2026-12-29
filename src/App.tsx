@@ -6,6 +6,7 @@ import { ItemPage } from './pages/ItemPage.tsx';
 import { ListsPage } from './pages/ListsPage.tsx';
 import { PlayPage } from './pages/PlayPage.tsx';
 import { ReviewPage } from './pages/ReviewPage.tsx';
+import { WeakPage } from './pages/WeakPage.tsx';
 import { useRoute, type Route } from './router.ts';
 import { Icon } from './ui/parts.tsx';
 
@@ -20,7 +21,9 @@ function Page({ route }: { route: Route }) {
     case 'review':
       return <ReviewPage />;
     case 'play':
-      return <PlayPage />;
+      return <PlayPage key={route.source} startWithWeak={route.source === 'weak'} />;
+    case 'weak':
+      return <WeakPage />;
     case 'item':
       return <ItemPage key={route.id} id={route.id} />;
   }
