@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import text from '../data/quran.json';
 import { audioUrl, ayahNumber, nextPosition, parseAudio, silence } from './audio.ts';
 import daily from '../data/daily.json';
-import { pickFor } from './daily.ts';
+import { booksOf, pickFor } from './daily.ts';
 import { readBackup, writeBackup } from './backup.ts';
 import { addDays, daysBetween } from './dates.ts';
 import { hiddenWords } from './hide.ts';
@@ -205,6 +205,30 @@ describe('ayah and hadith of the day', () => {
     const days = daily.hadiths.map((_, i) => pickFor(daily.hadiths, addDays(today, i)).id);
     expect(new Set(days).size).toBe(daily.hadiths.length);
     expect(pickFor([1, 2, 3], '2025-12-31')).toBe(3);
+  });
+  it('names the books of every hadith', () => {
+    const hadith = (tr: string) => ({ ...daily.hadiths[0]!, by: { tr, en: '' } });
+    expect(booksOf(hadith('Muttefekun aleyh'), 'tr')).toBe('Buhârî, Müslim');
+    expect(booksOf(hadith('Tirmizî rivayet etmiştir - Ebû Dâvûd rivayet etmiştir'), 'en')).toBe(
+      'Abu Dawud, at-Tirmidhi',
+    );
+    // The English attribution is written separately, so both must name the same books.
+    const english: [RegExp, RegExp][] = [
+      [/Bukh|Agreed/, /Bukhari/],
+      [/Muslim|Agreed/, /Muslim/],
+      [/D[āa][wou]+[ūu]?d/, /Dawud/],
+      [/Tirmidhi|Termedhy/, /Tirmidhi/],
+      [/Nas/, /Nasa/],
+      [/Kubra/, /Kubra/],
+      [/M[āa]jah/, /Majah/],
+      [/Ahmad/, /Ahmad/],
+      [/Daarimi/, /Darimi/],
+    ];
+    for (const h of daily.hadiths) {
+      const books = booksOf(h, 'en');
+      expect(books).not.toBe('');
+      for (const [raw, name] of english) expect([h.id, name.test(books)]).toEqual([h.id, raw.test(h.by.en)]);
+    }
   });
 });
 
