@@ -1,3 +1,4 @@
+import { DEFAULT_AUDIO, parseAudio, type AudioPrefs } from './audio.ts';
 import { addDays } from './dates.ts';
 import { getSurah, SURAHS } from './quran.ts';
 
@@ -29,6 +30,7 @@ export interface State {
   activity: Record<string, number>;
   dailyGoal: number;
   bestRound: number;
+  audio: AudioPrefs;
   lang: Lang;
   theme: Theme;
 }
@@ -44,6 +46,7 @@ export type Action =
   | { type: 'answer'; correct: boolean; surah: number; ayah: number; today: string }
   | { type: 'roundDone'; score: number }
   | { type: 'setGoal'; goal: number }
+  | { type: 'setAudio'; audio: Partial<AudioPrefs> }
   | { type: 'setLang'; lang: Lang }
   | { type: 'setTheme'; theme: Theme };
 
@@ -56,7 +59,16 @@ export const rangeAyahs = (r: Range) =>
   Array.from({ length: r.to - r.from + 1 }, (_, i) => r.from + i);
 
 export function initialState(lang: Lang, theme: Theme): State {
-  return { version: 1, items: [], activity: {}, dailyGoal: 5, bestRound: 0, lang, theme };
+  return {
+    version: 1,
+    items: [],
+    activity: {},
+    dailyGoal: 5,
+    bestRound: 0,
+    audio: DEFAULT_AUDIO,
+    lang,
+    theme,
+  };
 }
 
 export function nextInterval(interval: number, grade: Grade): number {
@@ -162,6 +174,8 @@ export function reduce(state: State, action: Action): State {
       return action.score > state.bestRound ? { ...state, bestRound: action.score } : state;
     case 'setGoal':
       return { ...state, dailyGoal: clampGoal(action.goal) };
+    case 'setAudio':
+      return { ...state, audio: { ...state.audio, ...action.audio } };
     case 'setLang':
       return { ...state, lang: action.lang };
     case 'setTheme':
@@ -225,6 +239,7 @@ export function parseState(raw: unknown, fallback: State): State {
     activity,
     dailyGoal: typeof raw.dailyGoal === 'number' && raw.dailyGoal >= 1 ? clampGoal(raw.dailyGoal) : fallback.dailyGoal,
     bestRound: typeof raw.bestRound === 'number' && raw.bestRound >= 0 ? raw.bestRound : 0,
+    audio: parseAudio(raw.audio),
     lang: raw.lang === 'tr' || raw.lang === 'en' ? raw.lang : fallback.lang,
     theme: raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : fallback.theme,
   };

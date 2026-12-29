@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import text from '../data/quran.json';
+import { audioUrl, ayahNumber, nextPosition, parseAudio } from './audio.ts';
 import { addDays, daysBetween } from './dates.ts';
 import { currentStreak, getProgress, longestStreak, nextMilestone } from './progress.ts';
 import { buildIndex, makeQuestion, makeRound, ROUND_LENGTH, type Mode } from './quiz.ts';
@@ -43,6 +44,30 @@ describe('Quran text', () => {
     expect(searchSurahs('YASIN').map((s) => s.id)).toEqual([36]);
     expect(searchSurahs('kıyamet').map((s) => s.id)).toEqual([75]);
     expect(searchSurahs('67').map((s) => s.id)).toEqual([67]);
+  });
+});
+
+describe('audio', () => {
+  it('numbers ayahs through the whole Quran', () => {
+    expect(ayahNumber({ surah: 1, ayah: 1 })).toBe(1);
+    expect(ayahNumber({ surah: 2, ayah: 255 })).toBe(262);
+    expect(ayahNumber({ surah: 114, ayah: 6 })).toBe(6236);
+    expect(() => ayahNumber({ surah: 1, ayah: 8 })).toThrow();
+    expect(audioUrl('ar.husary', { surah: 2, ayah: 1 })).toMatch(/ar\.husary\/8\.mp3$/);
+  });
+  it('repeats each ayah before moving on, then stops', () => {
+    const heard = [];
+    for (let at: ReturnType<typeof nextPosition> = { index: 0, turn: 1 }; at; at = nextPosition(at, 2, 3)) {
+      heard.push(at.index);
+    }
+    expect(heard).toEqual([0, 0, 0, 1, 1, 1]);
+  });
+  it('ignores unknown saved preferences', () => {
+    expect(parseAudio({ reciter: 'x', repeat: 5, speed: 9 })).toEqual({
+      reciter: 'ar.alafasy',
+      repeat: 5,
+      speed: 1,
+    });
   });
 });
 
