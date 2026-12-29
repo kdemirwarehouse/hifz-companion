@@ -3,6 +3,7 @@ import { surahName } from '../lib/i18n.ts';
 import { getBadges, getProgress, nextMilestone } from '../lib/progress.ts';
 import { SURAHS } from '../lib/quran.ts';
 import { dueItems, GOAL_LIMITS, weakAyahs } from '../lib/state.ts';
+import { DailySection } from '../ui/Daily.tsx';
 import { Bar, Icon, ItemProgress, ItemTitle, Star } from '../ui/parts.tsx';
 
 export function HomePage() {
@@ -105,6 +106,8 @@ export function HomePage() {
           </ul>
         </section>
       )}
+
+      <DailySection />
 
       <section>
         <h2>{t.journey}</h2>

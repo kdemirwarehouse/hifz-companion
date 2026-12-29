@@ -357,6 +357,30 @@ select {
 .weak-ayah .quran {
   justify-self: stretch;
 }
+.daily {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+.daily blockquote {
+  margin: 0;
+}
+.daily .quran + p {
+  margin-top: 0.5rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.daily figcaption {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+}
+.daily a {
+  color: var(--teal);
+}
 .total {
   font-size: 1.5rem;
   font-weight: 700;

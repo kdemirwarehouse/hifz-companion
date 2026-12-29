@@ -27,6 +27,8 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
 - **Complete the ayah:** rounds of 10 multiple-choice questions: the missing word, the ending, or the
   next ayah. A wrong answer on a memorized entry brings its review forward to today.
 - **Backup:** save the lists and progress to a file and restore them on any device.
+- **Ayah and hadith of the day:** a new one every day, in Arabic with the Turkish or English translation
+  of the chosen language. They are part of the app, so they need no connection of their own.
 - **Turkish and English** interface, **light and dark** themes. Ayahs are shown in Arabic only.
 
 ## Getting started
@@ -75,6 +77,12 @@ The Arabic text is the **Tanzil** text in modern (Simple) spelling, included ver
 © Tanzil Project, [tanzil.net](https://tanzil.net)). It must not be modified; a test checks its
 checksum. This edition has no pause (waqf) marks. See [SOURCES.md](src/data/SOURCES.md) for origin and
 verification.
+
+## Ayah and hadith of the day
+
+The ayah translations are from [QuranEnc.com](https://quranenc.com) (Ali Özek and others in Turkish,
+Saheeh International in English) and the hadiths from [HadeethEnc.com](https://hadeethenc.com), all
+unmodified. Everywhere else the app shows ayahs in Arabic only.
 
 ## Recitations
 
