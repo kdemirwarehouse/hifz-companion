@@ -131,7 +131,7 @@ function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }
         </div>
       )}
       {level > 0 && <p className="hint">{t.hideHelp}</p>}
-      <div className="mushaf" dir="rtl" lang="ar">
+      <div className={state.translation ? 'mushaf with-meaning' : 'mushaf'} dir="rtl" lang="ar">
         {opening && <p className="basmala">{opening}</p>}
         {rangeAyahs(range).map((n) => (
           <div

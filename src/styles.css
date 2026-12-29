@@ -923,9 +923,6 @@ main:has(.grades) + .undo {
   line-height: 1.55;
   text-align: left;
 }
-.meaning {
-  padding-bottom: 0.5rem;
-}
 .meaning summary {
   width: fit-content;
   padding-block: 0.6rem;
@@ -1213,6 +1210,31 @@ main:has(.grades) + .undo {
   margin-inline: -0.75rem;
   padding-inline: 0.75rem;
   background: var(--teal-wash);
+}
+
+/* With the translation, both texts take the full width; the buttons share the first line. */
+.with-meaning .ayah {
+  display: flow-root;
+  padding: 0.75rem 0 1rem;
+}
+.with-meaning .ayah-controls {
+  display: contents;
+}
+.with-meaning .ayah-mark {
+  float: right;
+  margin: 0.35rem 0 0 0.6rem;
+}
+.with-meaning .ayah-play {
+  float: left;
+  place-items: center end;
+  margin: 0.35rem 0.25rem 0 0;
+}
+.with-meaning .ayah-text > p {
+  line-height: 1.85;
+}
+.with-meaning .meaning {
+  clear: both;
+  padding-top: 0.5rem;
 }
 
 /* Review */
