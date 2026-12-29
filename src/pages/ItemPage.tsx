@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useApp } from '../app-context.tsx';
 import { rangeLabel, surahName } from '../lib/i18n.ts';
-import { ayahText, basmala, getSurah } from '../lib/quran.ts';
-import { rangeAyahs, type Status } from '../lib/state.ts';
+import { getSurah } from '../lib/quran.ts';
+import type { Status } from '../lib/state.ts';
 import { go } from '../router.ts';
-import { Icon, ItemProgress, WithQuran } from '../ui/parts.tsx';
+import { Mushaf } from '../ui/Mushaf.tsx';
+import { Icon, ItemProgress } from '../ui/parts.tsx';
 
 /** The last ayah can be marked anywhere in a long surah, so bring the message into view. */
 const scrollToMessage = (element: HTMLElement | null) => {
@@ -64,28 +65,20 @@ export function ItemPage({ id }: { id: string }) {
         </button>
       </div>
 
-      <WithQuran>
-        {(text) => (
-          <div className={hidden ? 'mushaf veiled' : 'mushaf'} dir="rtl" lang="ar">
-            {item.from === 1 && basmala(text, item.surah) && (
-              <p className="basmala">{basmala(text, item.surah)}</p>
-            )}
-            {rangeAyahs(item).map((n) => (
-              <div className="ayah" key={n}>
-                <button
-                  className="ayah-mark"
-                  aria-pressed={item.known.includes(n)}
-                  aria-label={t.ayahKnown(n)}
-                  onClick={() => dispatch({ type: 'toggleAyah', id, ayah: n, today })}
-                >
-                  {n}
-                </button>
-                <p>{ayahText(text, item.surah, n)}</p>
-              </div>
-            ))}
-          </div>
+      <Mushaf
+        range={item}
+        hidden={hidden}
+        mark={(n) => (
+          <button
+            className="ayah-mark"
+            aria-pressed={item.known.includes(n)}
+            aria-label={t.ayahKnown(n)}
+            onClick={() => dispatch({ type: 'toggleAyah', id, ayah: n, today })}
+          >
+            {n}
+          </button>
         )}
-      </WithQuran>
+      />
 
       {item.status !== 'memorized' && item.to > item.from && (
         <form
