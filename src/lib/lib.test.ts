@@ -7,7 +7,7 @@ import { hiddenWords } from './hide.ts';
 import { currentStreak, getProgress, longestStreak, nextMilestone } from './progress.ts';
 import { buildIndex, makeQuestion, makeRound, ROUND_LENGTH, type Mode } from './quiz.ts';
 import { ayahText, basmala, searchSurahs, skeleton, SURAHS, TOTAL_AYAHS } from './quran.ts';
-import { dueItems, initialState, nextInterval, parseState, reduce, type Action } from './state.ts';
+import { dueItems, initialState, nextInterval, parseState, reduce, weakAyahs, type Action } from './state.ts';
 
 const today = '2026-12-27';
 const start = initialState('tr', 'light');
@@ -140,6 +140,27 @@ describe('reviews', () => {
   it('is brought forward by a wrong game answer', () => {
     const s = run(add(112, 1, 4, 'memorized'), { type: 'answer', correct: false, surah: 112, ayah: 2, today });
     expect(dueItems(s.items, today)).toHaveLength(1);
+  });
+});
+
+describe('weak ayahs', () => {
+  const answer = (ayah: number, correct: boolean) =>
+    ({ type: 'answer', correct, surah: 112, ayah, today }) as const;
+  it('collects misses, weakest first, and clears them with right answers', () => {
+    let s = run(add(112, 1, 4, 'memorized'), answer(3, false), answer(2, false), answer(2, false));
+    expect(weakAyahs(s).map((w) => w.ayah)).toEqual([2, 3]);
+    s = [answer(3, true), answer(3, true)].reduce(reduce, s);
+    expect(weakAyahs(s).map((w) => w.ayah)).toEqual([2]);
+  });
+  it('ignores ayahs that are not memorized', () => {
+    expect(run(add(112, 1, 4), answer(1, false)).weak).toEqual({});
+    const s = run(add(112, 1, 4, 'memorized'), answer(1, false), { type: 'remove', id: '112:1-4' });
+    expect(weakAyahs(s)).toEqual([]);
+  });
+  it('can be set by hand and survives saving', () => {
+    const s = run(add(112, 1, 4, 'memorized'), { type: 'setWeak', surah: 112, ayah: 4, weak: true });
+    expect(parseState(JSON.parse(JSON.stringify(s)), start)).toEqual(s);
+    expect(parseState({ weak: { '1:99': 2, x: 1, '1:2': 1 } }, start).weak).toEqual({ '1:2': 1 });
   });
 });
 

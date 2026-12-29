@@ -28,6 +28,8 @@ export interface State {
   items: Item[];
   /** Steps taken per day: ayahs learned, reviews done, correct game answers. */
   activity: Record<string, number>;
+  /** Ayahs to strengthen, keyed "surah:ayah". Misses raise the count, right answers lower it. */
+  weak: Record<string, number>;
   dailyGoal: number;
   bestRound: number;
   audio: AudioPrefs;
@@ -44,6 +46,7 @@ export type Action =
   | { type: 'moveFirst'; id: string }
   | { type: 'review'; id: string; grade: Grade; today: string }
   | { type: 'answer'; correct: boolean; surah: number; ayah: number; today: string }
+  | { type: 'setWeak'; surah: number; ayah: number; weak: boolean }
   | { type: 'roundDone'; score: number }
   | { type: 'setGoal'; goal: number }
   | { type: 'setAudio'; audio: Partial<AudioPrefs> }
@@ -51,6 +54,8 @@ export type Action =
   | { type: 'setTheme'; theme: Theme };
 
 export const MAX_INTERVAL = 60;
+const MISS_WEIGHT = 2;
+const MAX_WEAK = 6;
 export const GOAL_LIMITS = { min: 1, max: 50 };
 
 export const rangeId = (r: Range) => `${r.surah}:${r.from}-${r.to}`;
@@ -63,6 +68,7 @@ export function initialState(lang: Lang, theme: Theme): State {
     version: 1,
     items: [],
     activity: {},
+    weak: {},
     dailyGoal: 5,
     bestRound: 0,
     audio: DEFAULT_AUDIO,
@@ -81,6 +87,29 @@ export function dueItems(items: Item[], today: string): Item[] {
   return items
     .filter((i) => i.status === 'memorized' && i.due !== null && i.due <= today)
     .sort((a, b) => a.due!.localeCompare(b.due!));
+}
+
+const ayahKey = (surah: number, ayah: number) => `${surah}:${ayah}`;
+
+const isKnown = (items: Item[], surah: number, ayah: number) =>
+  items.some((i) => i.surah === surah && i.known.includes(ayah));
+
+function setWeak(state: State, surah: number, ayah: number, count: number): State {
+  const { [ayahKey(surah, ayah)]: _, ...weak } = state.weak;
+  if (count > 0) weak[ayahKey(surah, ayah)] = Math.min(MAX_WEAK, count);
+  return { ...state, weak };
+}
+
+/** Weak ayahs still in the lists as known, weakest first. */
+export function weakAyahs(state: State): { surah: number; ayah: number }[] {
+  return Object.entries(state.weak)
+    .map(([key, count]) => {
+      const [surah, ayah] = key.split(':').map(Number) as [number, number];
+      return { surah, ayah, count };
+    })
+    .filter((w) => isKnown(state.items, w.surah, w.ayah))
+    .sort((a, b) => b.count - a.count || a.surah - b.surah || a.ayah - b.ayah)
+    .map(({ surah, ayah }) => ({ surah, ayah }));
 }
 
 function logSteps(state: State, today: string, steps: number): State {
@@ -155,10 +184,18 @@ export function reduce(state: State, action: Action): State {
       return logSteps(next, action.today, 1);
     }
     case 'answer': {
-      if (action.correct) return logSteps(state, action.today, 1);
+      const { surah, ayah } = action;
+      const count = state.weak[ayahKey(surah, ayah)] ?? 0;
+      if (action.correct) {
+        return logSteps(setWeak(state, surah, ayah, count - 1), action.today, 1);
+      }
+      // Missing an ayah that was never memorized says nothing about it being weak.
+      const next = isKnown(state.items, surah, ayah)
+        ? setWeak(state, surah, ayah, count + MISS_WEIGHT)
+        : state;
       // A miss in the game brings the matching review forward to today.
       return {
-        ...state,
+        ...next,
         items: state.items.map((i) =>
           i.status === 'memorized' &&
           i.surah === action.surah &&
@@ -170,6 +207,8 @@ export function reduce(state: State, action: Action): State {
         ),
       };
     }
+    case 'setWeak':
+      return setWeak(state, action.surah, action.ayah, action.weak ? MISS_WEIGHT : 0);
     case 'roundDone':
       return action.score > state.bestRound ? { ...state, bestRound: action.score } : state;
     case 'setGoal':
@@ -233,10 +272,18 @@ export function parseState(raw: unknown, fallback: State): State {
   for (const [day, n] of Object.entries(isRecord(raw.activity) ? raw.activity : {})) {
     if (DAY.test(day) && typeof n === 'number' && n > 0) activity[day] = Math.floor(n);
   }
+  const weak: Record<string, number> = {};
+  for (const [key, n] of Object.entries(isRecord(raw.weak) ? raw.weak : {})) {
+    const [surah, ayah] = key.split(':').map(Number) as [number, number];
+    if (typeof n === 'number' && n >= 1 && isValidRange({ surah, from: ayah, to: ayah })) {
+      weak[ayahKey(surah, ayah)] = Math.min(MAX_WEAK, Math.floor(n));
+    }
+  }
   return {
     version: 1,
     items: [...items.values()],
     activity,
+    weak,
     dailyGoal: typeof raw.dailyGoal === 'number' && raw.dailyGoal >= 1 ? clampGoal(raw.dailyGoal) : fallback.dailyGoal,
     bestRound: typeof raw.bestRound === 'number' && raw.bestRound >= 0 ? raw.bestRound : 0,
     audio: parseAudio(raw.audio),
