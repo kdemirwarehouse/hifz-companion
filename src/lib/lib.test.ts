@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import text from '../data/quran.json';
 import { audioUrl, ayahNumber, nextPosition, parseAudio } from './audio.ts';
+import { readBackup, writeBackup } from './backup.ts';
 import { addDays, daysBetween } from './dates.ts';
 import { hiddenWords } from './hide.ts';
 import { currentStreak, getProgress, longestStreak, nextMilestone } from './progress.ts';
@@ -178,6 +179,26 @@ describe('progress', () => {
   it('has no milestone after the whole Quran', () => {
     expect(nextMilestone(0)).toEqual({ from: 0, to: 1 });
     expect(nextMilestone(6236)).toBeNull();
+  });
+});
+
+describe('backup', () => {
+  it('brings everything back', () => {
+    const s = run(
+      add(112, 1, 4, 'memorized'),
+      add(67, 1, 30, 'learning'),
+      { type: 'knowUpTo', id: '67:1-30', ayah: 9, today },
+      { type: 'answer', correct: false, surah: 112, ayah: 2, today },
+      { type: 'setTheme', theme: 'dark' },
+    );
+    const backup = readBackup(writeBackup(s, today), start);
+    expect(backup).toEqual({ date: today, state: s });
+    expect(reduce(start, { type: 'restore', state: backup!.state })).toEqual(s);
+  });
+  it('refuses other files', () => {
+    for (const content of ['', 'hello', 'null', '[]', '{}', '{"app":"hifz-companion"}', '{"app":"x","state":{"items":[]}}']) {
+      expect(readBackup(content, start)).toBeNull();
+    }
   });
 });
 

@@ -48,6 +48,7 @@ export type Action =
   | { type: 'answer'; correct: boolean; surah: number; ayah: number; today: string }
   | { type: 'setWeak'; surah: number; ayah: number; weak: boolean }
   | { type: 'roundDone'; score: number }
+  | { type: 'restore'; state: State }
   | { type: 'setGoal'; goal: number }
   | { type: 'setAudio'; audio: Partial<AudioPrefs> }
   | { type: 'setLang'; lang: Lang }
@@ -211,6 +212,8 @@ export function reduce(state: State, action: Action): State {
       return setWeak(state, action.surah, action.ayah, action.weak ? MISS_WEIGHT : 0);
     case 'roundDone':
       return action.score > state.bestRound ? { ...state, bestRound: action.score } : state;
+    case 'restore':
+      return action.state;
     case 'setGoal':
       return { ...state, dailyGoal: clampGoal(action.goal) };
     case 'setAudio':
