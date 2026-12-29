@@ -57,7 +57,7 @@ export type Action =
   | { type: 'setLang'; lang: Lang }
   | { type: 'setTheme'; theme: Theme };
 
-export const MAX_INTERVAL = 60;
+export const MAX_INTERVAL = 30;
 const MISS_WEIGHT = 2;
 const MAX_WEAK = 6;
 export const GOAL_LIMITS = { min: 1, max: 50 };
