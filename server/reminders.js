@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 
 /**
- * A notification on the days that have reviews, at the hour the user picked. Works without an
+ * A notification on the days that have reviews, at the time the user picked. Works without an
  * account. In Redis:
  *
  *   vapid                 the key pair that signs the notifications, made on first use
@@ -9,8 +9,9 @@ import { createHash } from 'node:crypto';
  *   reminded:<id>:<day>   set once a day's notification has been sent
  *
  * @typedef {{ endpoint: string, keys: { p256dh: string, auth: string } }} Subscription
- * @typedef {{ subscription: Subscription, lang: 'tr' | 'en', hour: number, zone: string,
- *   days: Record<string, number>, seen: number }} Reminder `days`: how many reviews fall on each day
+ * @typedef {{ subscription: Subscription, lang: 'tr' | 'en', time: number, zone: string,
+ *   days: Record<string, number>, seen: number }} Reminder `time`: minutes since midnight there;
+ *   `days`: how many reviews fall on each day
  * @typedef {{ publicKey: string, privateKey: string }} Keys
  * @typedef {{
  *   createKeys: () => Keys,
@@ -18,7 +19,11 @@ import { createHash } from 'node:crypto';
  * }} Push
  */
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+const DAY_MINUTES = 24 * 60;
+const DAY_MS = DAY_MINUTES * MINUTE_MS;
+/** How late a reminder may still be sent. Runs are 15 minutes apart and may themselves be late. */
+const GRACE_MINUTES = 60;
 /** Someone who has not opened the app for this long is left alone. */
 const FORGET_MS = 30 * DAY_MS;
 const MAX_DEVICES = 5000;
@@ -42,7 +47,7 @@ const TEXT = {
 /** @param {string} zone @param {number} now */
 function localTime(zone, now) {
   const text = new Date(now).toLocaleString('sv-SE', { timeZone: zone });
-  return { day: text.slice(0, 10), hour: Number(text.slice(11, 13)) };
+  return { day: text.slice(0, 10), time: Number(text.slice(11, 13)) * 60 + Number(text.slice(14, 16)) };
 }
 
 /** @param {any} raw @returns {Subscription | null} */
@@ -58,8 +63,10 @@ function readSubscription(raw) {
 /** @param {any} body @param {number} now @returns {Reminder | null} */
 export function readReminder(body, now) {
   const subscription = readSubscription(body.subscription);
-  const { hour, zone, days } = body;
-  if (!subscription || !Number.isInteger(hour) || hour < 0 || hour > 23) return null;
+  const { zone, days } = body;
+  // The first version of the app sent a whole hour.
+  const time = body.time ?? body.hour * 60;
+  if (!subscription || !Number.isInteger(time) || time < 0 || time >= DAY_MINUTES) return null;
   if (typeof days !== 'object' || days === null || Object.keys(days).length > MAX_DAYS) return null;
   for (const [day, n] of Object.entries(days)) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isInteger(n) || n < 1) return null;
@@ -69,7 +76,7 @@ export function readReminder(body, now) {
   } catch {
     return null; // not a time zone
   }
-  return { subscription, lang: body.lang === 'en' ? 'en' : 'tr', hour, zone: String(zone), days, seen: now };
+  return { subscription, lang: body.lang === 'en' ? 'en' : 'tr', time, zone: String(zone), days, seen: now };
 }
 
 /**
@@ -90,9 +97,11 @@ export function createReminders(redis, push, clock = Date.now) {
   async function remind(id, reminder) {
     const now = clock();
     if (now - reminder.seen > FORGET_MS) return void (await redis('HDEL', 'reminders', id));
-    const { day, hour } = localTime(reminder.zone, now);
-    // One hour of grace, in case a run was missed.
-    if (hour !== reminder.hour && hour !== reminder.hour + 1) return;
+    const time = reminder.time ?? /** @type {any} */ (reminder).hour * 60;
+    const late = (localTime(reminder.zone, now).time - time + DAY_MINUTES) % DAY_MINUTES;
+    if (late > GRACE_MINUTES) return;
+    // Shortly after midnight, a reminder from before it still belongs to the day that ended.
+    const { day } = localTime(reminder.zone, now - late * MINUTE_MS);
     const count = Object.entries(reminder.days).reduce((sum, [d, n]) => (d <= day ? sum + n : sum), 0);
     if (count === 0) return;
     const sent = `reminded:${id}:${day}`;
@@ -125,7 +134,7 @@ export function createReminders(redis, push, clock = Date.now) {
 
     remove: (/** @type {string} */ endpoint) => redis('HDEL', 'reminders', idOf(endpoint)),
 
-    /** Runs every hour (vercel.json). Anyone may start it: each device still gets one a day. */
+    /** Runs every 15 minutes (vercel.json). Anyone may start it: each device still gets one a day. */
     async run() {
       if (!(await redis('SET', 'reminding', 1, 'NX', 'EX', 60))) return;
       /** @type {string[]} */
