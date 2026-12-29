@@ -15,6 +15,7 @@ const PATHS = {
   back: 'M15 5l-7 7 7 7',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   cross: 'M6 6l12 12M18 6L6 18',
+  flag: 'M6 21V4h12l-3 4.5 3 4.5H6',
   up: 'M12 19V5M6 11l6-6 6 6',
   sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',
   moon: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z',
@@ -68,6 +69,34 @@ export function Bar({ value, max, label }: { value: number; max: number; label: 
       aria-valuemax={max}
     >
       <span style={{ width: `${(value / max) * 100}%` }} />
+    </div>
+  );
+}
+
+/** Progress through a review session or a round, with the way out. */
+export function SessionHead({
+  exit,
+  value,
+  max,
+  label,
+  children,
+}: {
+  exit: ReactNode;
+  value: number;
+  max: number;
+  label: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="session-head">
+      {exit}
+      <div className="grow">
+        <Bar value={value} max={max} label={label} />
+        <p>
+          {label}
+          {children}
+        </p>
+      </div>
     </div>
   );
 }

@@ -1,12 +1,17 @@
+import { useState } from 'react';
 import { useApp } from '../app-context.tsx';
-import { dueItems, nextInterval, type Grade, type Item } from '../lib/state.ts';
+import type { HideLevel } from '../lib/hide.ts';
+import { dueItems, nextInterval, rangeAyahs, type Grade, type Item } from '../lib/state.ts';
 import { Mushaf } from '../ui/Mushaf.tsx';
-import { ItemTitle, Star } from '../ui/parts.tsx';
+import { Icon, ItemTitle, SessionHead, Star } from '../ui/parts.tsx';
 
 export function ReviewPage() {
   const { state, t, today } = useApp();
   const due = dueItems(state.items, today);
   const item = due[0];
+  // Grows if a review is undone; what is no longer waiting has been done.
+  const [most, setMost] = useState(due.length);
+  if (due.length > most) setMost(due.length);
 
   if (!item) {
     return (
@@ -24,26 +29,43 @@ export function ReviewPage() {
   }
   return (
     <>
-      <p className="hint">{t.remaining(due.length)}</p>
+      <SessionHead
+        exit={
+          <a className="chip" href="#/" aria-label={t.back}>
+            <Icon name="back" />
+          </a>
+        }
+        value={most - due.length}
+        max={most}
+        label={t.remaining(due.length)}
+      />
       <ReviewCard key={item.id} item={item} />
     </>
   );
 }
 
 function ReviewCard({ item }: { item: Item }) {
-  const { state, dispatch, t, today } = useApp();
+  const { state, dispatch, perform, t, today } = useApp();
   const grades: Grade[] = ['forgot', 'hard', 'easy'];
+  const [level, setLevel] = useState<HideLevel>(3);
+  // Grading comes after checking the text, and stays available if it is hidden again.
+  const [checked, setChecked] = useState(false);
+  const changeLevel = (next: HideLevel) => {
+    setLevel(next);
+    if (next === 0) setChecked(true);
+  };
+  const flagged = rangeAyahs(item).filter((n) => `${item.surah}:${n}` in state.weak).length;
 
   return (
     <>
       <h1 className="review-title">
         <ItemTitle item={item} />
       </h1>
-      <p>{t.recite}</p>
-      <p className="hint">{t.flagHelp}</p>
+      <p>{checked ? t.flagHelp : t.recite}</p>
       <Mushaf
         range={item}
-        startLevel={3}
+        level={level}
+        onLevel={changeLevel}
         mark={(n) => {
           const weak = `${item.surah}:${n}` in state.weak;
           return (
@@ -54,26 +76,38 @@ function ReviewCard({ item }: { item: Item }) {
               onClick={() => dispatch({ type: 'setWeak', surah: item.surah, ayah: n, weak: !weak })}
             >
               {n}
+              <Icon name="flag" />
             </button>
           );
         }}
       />
-      <div className="grades" role="group" aria-label={t.howWas}>
-        <p>{t.howWas}</p>
-        {grades.map((grade) => (
-          <button
-            key={grade}
-            className={`btn grade ${grade}`}
-            onClick={() => {
-              dispatch({ type: 'review', id: item.id, grade, today });
-              scrollTo(0, 0);
-            }}
-          >
-            {t[grade]}
-            <small>{t.comesBack(nextInterval(item.interval, grade))}</small>
+      {!checked ? (
+        <div className="grades">
+          <button className="btn reveal" onClick={() => changeLevel(0)}>
+            {t.revealAll}
           </button>
-        ))}
-      </div>
+        </div>
+      ) : (
+        <div className="grades" role="group" aria-label={t.howWas}>
+          <p>
+            {t.howWas}
+            {flagged > 0 && <small>{t.flagged(flagged)}</small>}
+          </p>
+          {grades.map((grade) => (
+            <button
+              key={grade}
+              className={`btn grade ${grade}`}
+              onClick={() => {
+                perform({ type: 'review', id: item.id, grade, today }, t.graded);
+                scrollTo(0, 0);
+              }}
+            >
+              {t[grade]}
+              <small>{t.comesBack(nextInterval(item.interval, grade))}</small>
+            </button>
+          ))}
+        </div>
+      )}
     </>
   );
 }

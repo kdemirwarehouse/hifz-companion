@@ -684,6 +684,40 @@ select {
   }
 }
 
+.undo {
+  position: fixed;
+  inset: auto 0 calc(var(--above-tabs) + 1.25rem);
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+/* Clear of the bar at the bottom of a review. */
+main:has(.grades) + .undo {
+  bottom: calc(var(--above-tabs) + 5.25rem);
+}
+.undo p {
+  display: flex;
+  align-items: center;
+  max-width: 92vw;
+  padding: 0.15rem 0.4rem 0.15rem 1.2rem;
+  border-radius: 2rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  pointer-events: auto;
+}
+.undo button {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 /* Quran text */
 .quran,
 .mushaf p {
@@ -752,7 +786,23 @@ select {
   background: var(--teal);
   color: var(--on-teal);
 }
+/* Not the round "I know this" mark: this one says "I struggled here". */
+.ayah-mark.flag {
+  align-content: center;
+  border-style: dashed;
+  border-color: var(--soft);
+  border-radius: 0.8rem;
+  line-height: 1.2;
+}
+.flag .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+.flag[aria-pressed='true'] .icon {
+  fill: currentColor;
+}
 .ayah-mark.flag[aria-pressed='true'] {
+  border-style: solid;
   border-color: var(--red);
   background: var(--red-wash);
   color: var(--red);
@@ -870,7 +920,16 @@ select {
 }
 .grades p {
   grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   font-weight: 650;
+}
+.grades p small {
+  color: var(--red);
+}
+.grades .reveal {
+  grid-column: 1 / -1;
 }
 .grade {
   flex-direction: column;
@@ -921,9 +980,23 @@ select {
   min-height: 1.2rem;
   accent-color: var(--teal);
 }
-.round-head {
+.session-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.session-head .grow {
   display: grid;
   gap: 0.4rem;
+  font-size: 0.9rem;
+}
+/* Fills the screen, so the answers sit within a thumb's reach. */
+.round {
+  min-height: calc(100svh - 6.5rem - env(safe-area-inset-top) - var(--above-tabs));
+}
+.round .prompt,
+.round .answer-bar {
+  margin-top: auto;
 }
 .prompt {
   padding: 0.5rem 1rem;
@@ -956,6 +1029,7 @@ select {
   grid-template-columns: 1fr 1fr;
 }
 .option {
+  position: relative;
   padding: 0.1rem 1rem 0.5rem;
   border: 2px solid var(--line);
   border-radius: 0.75rem;
@@ -970,6 +1044,27 @@ select {
 .option.wrong {
   border-color: var(--red);
   background: var(--red-wash);
+}
+.verdict {
+  position: absolute;
+  top: -0.6rem;
+  left: -0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--teal);
+  color: var(--on-teal);
+}
+.wrong .verdict {
+  background: var(--red);
+  color: var(--surface);
+}
+.verdict .icon {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 3;
 }
 .option.other {
   opacity: 0.5;

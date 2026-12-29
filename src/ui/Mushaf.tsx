@@ -9,7 +9,8 @@ import { usePlayer } from './usePlayer.ts';
 
 interface Props {
   range: Range;
-  startLevel?: HideLevel;
+  level: HideLevel;
+  onLevel: (level: HideLevel) => void;
   /** The numbered control beside each ayah. */
   mark: (ayah: number) => ReactNode;
 }
@@ -19,9 +20,8 @@ export function Mushaf(props: Props) {
   return <WithQuran>{(text) => <Page text={text} {...props} />}</WithQuran>;
 }
 
-function Page({ text, range, startLevel = 0, mark }: Props & { text: QuranText }) {
+function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }) {
   const { state, dispatch, t } = useApp();
-  const [level, setLevel] = useState<HideLevel>(startLevel);
   const player = usePlayer(state.audio);
   const active = useRef<HTMLDivElement>(null);
   const playing = player.current?.ayah;
@@ -88,7 +88,7 @@ function Page({ text, range, startLevel = 0, mark }: Props & { text: QuranText }
         <span id="hide-label">{t.hideWords}</span>
         <div className="segments repeats" role="group" aria-labelledby="hide-label">
           {HIDE_LEVELS.map((l) => (
-            <button key={l} aria-pressed={level === l} onClick={() => setLevel(l)}>
+            <button key={l} aria-pressed={level === l} onClick={() => onLevel(l)}>
               {t.hideLevels[l]}
             </button>
           ))}
