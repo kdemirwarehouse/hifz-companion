@@ -77,6 +77,13 @@ const tr = {
   presetAmana: 'Âmenerrasûlü',
   presetHashr: 'Haşr, son 3 ayet',
 
+  listenAll: 'Dinle',
+  stop: 'Durdur',
+  reciter: 'Hafız',
+  playAyah: (n: number) => `${n}. ayeti dinle`,
+  stopAyah: (n: number) => `${n}. ayeti durdur`,
+  audioError: 'Ses çalınamadı. Bağlantını kontrol et veya başka bir hafız seç.',
+
   hide: 'Metni gizle',
   show: 'Metni göster',
   tapAyah: 'Ezberlediğin ayetin numarasına dokun.',
@@ -212,6 +219,13 @@ const en: Strings = {
   presetKursi: 'Ayat al-Kursi',
   presetAmana: 'Last 2 of Al-Baqarah',
   presetHashr: 'Last 3 of Al-Hashr',
+
+  listenAll: 'Listen',
+  stop: 'Stop',
+  reciter: 'Reciter',
+  playAyah: (n) => `Play ayah ${n}`,
+  stopAyah: (n) => `Stop ayah ${n}`,
+  audioError: 'The audio could not be played. Check your connection or pick another reciter.',
 
   hide: 'Hide text',
   show: 'Show text',

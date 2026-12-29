@@ -646,6 +646,55 @@ select {
   }
 }
 
+/* Listening */
+.listen {
+  display: flex;
+  gap: 0.5rem;
+}
+.listen select {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+}
+.ayah-controls {
+  display: grid;
+  justify-items: center;
+}
+.ayah-play {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--teal);
+}
+.ayah-play .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.ayah-play .icon,
+.listen .icon {
+  fill: currentColor;
+}
+.ayah-play.loading {
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.25;
+  }
+}
+.ayah {
+  scroll-margin: 1rem 0 6rem;
+}
+.ayah.playing {
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  background: var(--teal-wash);
+}
+
 /* Review */
 .review-title .ar-name {
   font-size: 1.9rem;
@@ -794,7 +843,8 @@ select {
   .toast.shown {
     transition: none !important;
   }
-  .celebrate {
+  .celebrate,
+  .ayah-play.loading {
     animation: none;
   }
 }

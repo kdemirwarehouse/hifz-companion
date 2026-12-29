@@ -8,6 +8,8 @@ const PATHS = {
   home: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
   lists: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
   play: 'M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5',
+  listen: 'M8 5.5v13l10.5-6.5z',
+  stop: 'M7 7h10v10H7z',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
   back: 'M15 5l-7 7 7 7',
