@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createApp } from './app.js';
 import { diyanet, oncePerDay, readDaily } from './diyanet.js';
 import { fakeRedis } from './fake-redis.js';
+import { dailyFrom } from './services.js';
 
 /** The example in the guide of the service, shortened. */
 const answer = {
@@ -101,5 +103,36 @@ describe('once a day', () => {
     world.down = false;
     wait(3 * 60 * 60);
     expect((await daily())?.ayah.text).toBe('2026-12-30');
+  });
+});
+
+describe('GET /api/daily', () => {
+  /** @param {Parameters<typeof createApp>[1]} daily */
+  const get = async (daily) => {
+    const response = await createApp(null, daily)(new Request('https://app.test/api/daily'));
+    return { status: response.status, body: await response.json() };
+  };
+
+  it('works without accounts and says whether Diyanet is set up', async () => {
+    expect((await get(null)).body).toEqual({ open: false, texts: null });
+    expect((await get(async () => null)).body).toEqual({ open: true, texts: null });
+    expect((await get(async () => texts)).body).toEqual({ open: true, texts });
+  });
+
+  it('hides what went wrong', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const failed = await get(async () => Promise.reject(new Error('secret')));
+    expect(failed).toEqual({ status: 500, body: { error: 'server' } });
+  });
+
+  it('stays closed until every value is there', () => {
+    const env = {
+      KV_REST_API_URL: 'https://redis.test',
+      KV_REST_API_TOKEN: 't',
+      DIYANET_EMAIL: 'a@b.com',
+      DIYANET_PASSWORD: 'p',
+    };
+    expect(dailyFrom(env)).not.toBeNull();
+    for (const name of Object.keys(env)) expect(dailyFrom({ ...env, [name]: '' })).toBeNull();
   });
 });

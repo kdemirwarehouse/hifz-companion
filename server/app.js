@@ -56,14 +56,34 @@ const cookie = (/** @type {string} */ value, /** @type {number} */ age) => ({
   'Set-Cookie': `${COOKIE}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`,
 });
 
-/** @param {{ redis: Redis, sendCode: SendCode } | null} services null until both are set up */
-export function createApp(services) {
-  if (!services) {
-    return async (/** @type {Request} */ request) =>
-      new URL(request.url).pathname === '/api/account'
-        ? json({ open: false, email: null })
-        : json({ error: 'closed' }, 503);
-  }
+/**
+ * @param {{ redis: Redis, sendCode: SendCode } | null} services null until both are set up
+ * @param {(() => Promise<import('./diyanet.js').DailyTexts | null>) | null} daily null until Diyanet's
+ *   service is set up
+ */
+export function createApp(services, daily = null) {
+  const accounts = services && createAccounts(services);
+  return async (/** @type {Request} */ request) => {
+    const route = `${request.method} ${new URL(request.url).pathname}`;
+    if (route === 'GET /api/daily') {
+      try {
+        // The same for everyone, so Vercel can answer most visits without starting a function.
+        const headers = { 'Cache-Control': 'public, max-age=0, s-maxage=600' };
+        return json({ open: daily !== null, texts: daily && (await daily()) }, 200, headers);
+      } catch (error) {
+        console.error(route, error instanceof Error ? error.message : '');
+        return json({ error: 'server' }, 500);
+      }
+    }
+    if (accounts) return accounts(request);
+    return route === 'GET /api/account'
+      ? json({ open: false, email: null })
+      : json({ error: 'closed' }, 503);
+  };
+}
+
+/** @param {{ redis: Redis, sendCode: SendCode }} services */
+function createAccounts(services) {
   const { redis, sendCode } = services;
 
   const count = (/** @type {string} */ key, /** @type {number} */ seconds) =>
