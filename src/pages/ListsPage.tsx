@@ -81,6 +81,9 @@ export function ListsPage() {
       <a className="btn plain backup-link" href="#/backup">
         {t.backupTitle}
       </a>
+      <a className="btn plain backup-link" href="#/tour">
+        {t.tour}
+      </a>
     </>
   );
 }
