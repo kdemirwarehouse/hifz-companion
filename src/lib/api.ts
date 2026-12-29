@@ -52,6 +52,18 @@ export async function getAccount(): Promise<{ open: boolean; email: string | nul
   const data = await expectOk(call('GET', 'account'));
   return { open: data.open === true, email: typeof data.email === 'string' ? data.email : null };
 }
+
+export interface Quote {
+  text: string;
+  source: string;
+}
+
+/** Diyanet's texts for today. Not `open` means that they have not been set up. */
+export async function getDiyanetDaily() {
+  const { open, texts } = await expectOk(call('GET', 'daily'));
+  return { open: open === true, texts: (texts ?? null) as { ayah: Quote; hadith: Quote } | null };
+}
+
 export const requestCode = (email: string, lang: string) =>
   expectOk(call('POST', 'code', { email, lang }));
 export const logIn = async (email: string, code: string) =>
