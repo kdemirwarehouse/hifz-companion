@@ -84,5 +84,5 @@ educational use; the copyright stays with the reciters.
 
 ## Fonts
 
-[Amiri Quran](https://github.com/aliftype/amiri) and
+[Scheherazade New](https://github.com/silnrsi/font-scheherazade) and
 [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License.

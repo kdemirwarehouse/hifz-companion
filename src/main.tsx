@@ -1,5 +1,5 @@
 import '@fontsource-variable/figtree';
-import '@fontsource/amiri-quran/arabic-400.css';
+import '@fontsource/scheherazade-new/arabic-400.css';
 import './styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

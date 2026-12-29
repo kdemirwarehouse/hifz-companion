@@ -489,14 +489,14 @@ select {
   font-weight: 600;
 }
 .ar-name {
-  font-family: 'Amiri Quran', serif;
-  font-size: 1.3rem;
-  line-height: 1.9;
+  font-family: 'Scheherazade New', serif;
+  font-size: 1.55rem;
+  line-height: 1.6;
   font-weight: 400;
   color: var(--teal);
 }
 .ar-name.big {
-  font-size: 1.7rem;
+  font-size: 2rem;
 }
 
 .btn.backup-link {
@@ -618,9 +618,9 @@ select {
 /* Quran text */
 .quran,
 .mushaf p {
-  font-family: 'Amiri Quran', serif;
-  font-size: 1.6rem;
-  line-height: 2.3;
+  font-family: 'Scheherazade New', serif;
+  font-size: 1.9rem;
+  line-height: 2;
   font-weight: 400;
 }
 .mushaf {
