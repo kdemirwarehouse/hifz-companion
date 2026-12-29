@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import text from '../data/quran.json';
 import { audioUrl, ayahNumber, nextPosition, parseAudio } from './audio.ts';
+import daily from '../data/daily.json';
+import { pickFor } from './daily.ts';
 import { readBackup, writeBackup } from './backup.ts';
 import { addDays, daysBetween } from './dates.ts';
 import { hiddenWords } from './hide.ts';
@@ -179,6 +181,24 @@ describe('progress', () => {
   it('has no milestone after the whole Quran', () => {
     expect(nextMilestone(0)).toEqual({ from: 0, to: 1 });
     expect(nextMilestone(6236)).toBeNull();
+  });
+});
+
+describe('ayah and hadith of the day', () => {
+  it('shows ayahs exactly as in the Quran text', () => {
+    for (const { surah, ayah, ar } of daily.ayahs) expect(ar).toBe(ayahText(text, surah, ayah));
+  });
+  it('has every text in Arabic, Turkish and English, once', () => {
+    for (const d of [...daily.ayahs, ...daily.hadiths]) {
+      for (const s of [d.ar, d.tr, d.en]) expect(s.length).toBeGreaterThan(10);
+    }
+    expect(new Set(daily.ayahs.map((a) => `${a.surah}:${a.ayah}`)).size).toBe(daily.ayahs.length);
+    expect(new Set(daily.hadiths.map((h) => h.id)).size).toBe(daily.hadiths.length);
+  });
+  it('changes every day and goes through the whole list', () => {
+    const days = daily.hadiths.map((_, i) => pickFor(daily.hadiths, addDays(today, i)).id);
+    expect(new Set(days).size).toBe(daily.hadiths.length);
+    expect(pickFor([1, 2, 3], '2025-12-31')).toBe(3);
   });
 });
 

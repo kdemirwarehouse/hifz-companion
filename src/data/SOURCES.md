@@ -17,3 +17,19 @@
 
 ## surahs.json
 Surah names and ayah counts, from npm `quran-json@3.1.2`. Two Turkish spellings were corrected.
+
+## daily.json
+Short ayahs and hadiths for the home page, picked by hand. Every text is copied verbatim: **do not
+edit it.** Only the verse and hadith selection and its order are ours.
+
+- Turkish ayah translation: Ali Özek and others, QuranEnc.com `turkish_shahin` v1.0.1
+  (<https://quranenc.com/en/browse/turkish_shahin>).
+- English ayah translation: Saheeh International (Noor International Center), QuranEnc.com
+  `english_saheeh` v1.1.2 (<https://quranenc.com/en/browse/english_saheeh>).
+- Ayahs with footnotes in either translation were left out, so no note is lost. The Arabic is the same
+  as in quran.json; a test compares them.
+- Hadiths in Arabic, Turkish and English: HadeethEnc.com API, fetched 2026-12-29. All are graded
+  authentic (صحيح) there. `id` is the hadith's number on the site.
+- Terms, read on 2026-12-29: <https://hadeethenc.com/en/api-docs> allows storing the content in apps
+  for offline use with credit, unmodified, without unsuitable ads and never behind a paywall.
+  QuranEnc.com asks for credit, the version number and unmodified text, and to keep up with new versions.
