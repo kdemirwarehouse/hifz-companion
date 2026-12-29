@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../app-context.tsx';
-import { audioUrl, nextPosition, RECITERS, type AudioPrefs, type PlayPosition } from '../lib/audio.ts';
+import { audioUrl, nextPosition, RECITERS, silence, type AudioPrefs, type PlayPosition } from '../lib/audio.ts';
 import { surahName } from '../lib/i18n.ts';
 import type { AyahRef } from '../lib/quiz.ts';
 import { getSurah } from '../lib/quran.ts';
@@ -27,6 +27,7 @@ export function usePlayer(prefs: AudioPrefs): Player {
   const { state, t } = useApp();
   // One element for everything: phones only let an element keep playing if a tap started it.
   const audio = useRef<HTMLAudioElement | null>(null);
+  const holder = useRef<HTMLAudioElement | null>(null);
   const session = useRef<{ list: AyahRef[]; at: PlayPosition } | null>(null);
   const latest = useRef(prefs);
   latest.current = prefs;
@@ -38,7 +39,9 @@ export function usePlayer(prefs: AudioPrefs): Player {
 
   const stop = useCallback(() => {
     session.current = null;
+    // The holder goes last: it keeps the phone's media controls alive.
     audio.current?.pause();
+    holder.current?.pause();
     setCurrent(null);
     setPaused(false);
     setLoading(false);
@@ -72,6 +75,8 @@ export function usePlayer(prefs: AudioPrefs): Player {
       setCurrent(ref);
       setTurn(at.turn);
       setPaused(false);
+      // Started by the same tap as the ayah. Without it only the media controls are missing.
+      holder.current?.play().catch(() => {});
       element.play().catch((error: DOMException) => {
         // AbortError only means another ayah was started or playback was stopped first.
         if (error.name !== 'AbortError') fail();
@@ -86,17 +91,39 @@ export function usePlayer(prefs: AudioPrefs): Player {
   const pause = useCallback(() => audio.current?.pause(), []);
   const resume = useCallback(() => start(true), [start]);
 
+  /** Jumps to another ayah of the list, from the phone's media controls. */
+  const skip = useCallback(
+    (by: number) => {
+      if (!session.current) return;
+      const { list, at } = session.current;
+      const index = Math.min(list.length - 1, Math.max(0, at.index + by));
+      session.current = { list, at: { index, turn: 1 } };
+      start();
+    },
+    [start],
+  );
+
   useEffect(() => {
     const element = new Audio();
     audio.current = element;
+    const silent = new Audio(URL.createObjectURL(silence()));
+    silent.loop = true;
+    holder.current = silent;
     element.onplaying = () => setLoading(false);
     element.onwaiting = () => setLoading(true);
     element.onerror = fail;
     // Also reached when a call or unplugged headphones pause it. Ending an ayah is not a pause.
     element.onpause = () => {
       if (!session.current || element.ended) return;
+      silent.pause();
       setPaused(true);
       setLoading(false);
+    };
+    // The phone itself continues after a call.
+    element.onplay = () => {
+      if (!session.current) return;
+      silent.play().catch(() => {});
+      setPaused(false);
     };
     element.onended = () => {
       if (!session.current) return;
@@ -109,9 +136,11 @@ export function usePlayer(prefs: AudioPrefs): Player {
     return () => {
       session.current = null;
       element.onended = element.onplaying = element.onwaiting = null;
-      element.onerror = element.onpause = null;
+      element.onerror = element.onpause = element.onplay = null;
       element.pause();
-      audio.current = null;
+      silent.pause();
+      URL.revokeObjectURL(silent.src);
+      audio.current = holder.current = null;
     };
   }, [start, stop, fail]);
 
@@ -143,12 +172,16 @@ export function usePlayer(prefs: AudioPrefs): Player {
     media.setActionHandler('play', resume);
     media.setActionHandler('pause', pause);
     media.setActionHandler('stop', stop);
+    media.setActionHandler('previoustrack', () => skip(-1));
+    media.setActionHandler('nexttrack', () => skip(1));
     return () => {
       media.metadata = null;
       media.playbackState = 'none';
-      for (const action of ['play', 'pause', 'stop'] as const) media.setActionHandler(action, null);
+      for (const action of ['play', 'pause', 'stop', 'previoustrack', 'nexttrack'] as const) {
+        media.setActionHandler(action, null);
+      }
     };
-  }, [playing, resume, pause, stop]);
+  }, [playing, resume, pause, stop, skip]);
   useEffect(() => {
     if (!title || !('mediaSession' in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({

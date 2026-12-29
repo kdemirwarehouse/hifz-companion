@@ -17,7 +17,8 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
   entry moves to Memorized. Long surahs offer a jump to where you left off, and marking many ayahs at
   once can be undone.
 - **Listening:** play one ayah or the whole range, repeat each ayah 1, 3, 5 or 10 times, slow it down
-  and choose between three reciters. Pause and resume in the app or on the lock screen.
+  and choose between three reciters. Pause, resume and skip in the app, on the
+  lock screen or from the notification.
 - **Gradual hiding:** hide some, half or all of the words, and tap a word's place to reveal it.
 - **Spaced review:** memorized entries come back for review. Recite, reveal the text to check, then grade
   yourself; a mistaken grade can be undone. *Easy* doubles the wait (up to 60 days),

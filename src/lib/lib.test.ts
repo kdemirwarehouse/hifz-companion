@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import text from '../data/quran.json';
-import { audioUrl, ayahNumber, nextPosition, parseAudio } from './audio.ts';
+import { audioUrl, ayahNumber, nextPosition, parseAudio, silence } from './audio.ts';
 import daily from '../data/daily.json';
 import { pickFor } from './daily.ts';
 import { readBackup, writeBackup } from './backup.ts';
@@ -65,6 +65,12 @@ describe('audio', () => {
       heard.push(at.index);
     }
     expect(heard).toEqual([0, 0, 0, 1, 1, 1]);
+  });
+  it('has a silent track long enough for media controls', async () => {
+    const view = new DataView(await silence().arrayBuffer());
+    const bytes = view.getUint32(40, true);
+    expect(view.byteLength).toBe(44 + bytes);
+    expect(bytes / view.getUint32(28, true)).toBeGreaterThan(5);
   });
   it('ignores unknown saved preferences', () => {
     expect(parseAudio({ reciter: 'x', repeat: 5, speed: 9 })).toEqual({
