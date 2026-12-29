@@ -605,8 +605,19 @@ select {
   flex: 1;
   min-width: 0;
 }
-.veiled p {
-  filter: blur(0.55rem);
+.hide-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+}
+.hidden-word {
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  background: linear-gradient(var(--sunk), var(--sunk)) center / 100% 55% no-repeat;
+  color: transparent;
+  line-height: inherit;
   user-select: none;
 }
 .ayah-mark {

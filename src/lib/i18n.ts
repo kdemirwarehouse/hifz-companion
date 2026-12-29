@@ -87,8 +87,10 @@ const tr = {
   stopAyah: (n: number) => `${n}. ayeti durdur`,
   audioError: 'Ses çalınamadı. Bağlantını kontrol et veya başka bir hafız seç.',
 
-  hide: 'Metni gizle',
-  show: 'Metni göster',
+  hideWords: 'Gizle',
+  hideLevels: ['Hiçbiri', 'Biraz', 'Yarısı', 'Hepsi'],
+  hideHelp: 'Takıldığın kelimenin yerine dokun, açılsın.',
+  hiddenWord: 'Gizli kelime, açmak için dokun',
   tapAyah: 'Ezberlediğin ayetin numarasına dokun.',
   ayahKnown: (n: number) => `${n}. ayet ezberimde`,
   knowUpTo: 'Buraya kadarını zaten biliyorum',
@@ -102,7 +104,7 @@ const tr = {
   notFound: 'Bu kayıt artık listende değil.',
   completed: (name: string) => `${name} tamamlandı, maşallah! 🎉`,
 
-  recite: 'Önce ezberinden oku, sonra metne bakıp kontrol et.',
+  recite: 'Ezberinden oku. Bitince metni açıp kontrol et.',
   howWas: 'Nasıldı?',
   easy: 'Kolay',
   hard: 'Zorlandım',
@@ -233,8 +235,10 @@ const en: Strings = {
   stopAyah: (n) => `Stop ayah ${n}`,
   audioError: 'The audio could not be played. Check your connection or pick another reciter.',
 
-  hide: 'Hide text',
-  show: 'Show text',
+  hideWords: 'Hide',
+  hideLevels: ['None', 'Some', 'Half', 'All'],
+  hideHelp: 'Stuck on a word? Tap its place to reveal it.',
+  hiddenWord: 'Hidden word, tap to reveal',
   tapAyah: 'Tap the number of each ayah you have memorized.',
   ayahKnown: (n) => `Ayah ${n} memorized`,
   knowUpTo: 'I already know up to ayah',
@@ -248,7 +252,7 @@ const en: Strings = {
   notFound: 'This entry is no longer in your lists.',
   completed: (name) => `${name} complete, mashallah! 🎉`,
 
-  recite: 'Recite from memory first, then check against the text.',
+  recite: 'Recite from memory, then reveal the text to check.',
   howWas: 'How did it go?',
   easy: 'Easy',
   hard: 'Hard',

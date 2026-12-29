@@ -15,7 +15,6 @@ const scrollToMessage = (element: HTMLElement | null) => {
 export function ItemPage({ id }: { id: string }) {
   const { state, dispatch, t, today } = useApp();
   const item = state.items.find((i) => i.id === id);
-  const [hidden, setHidden] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [upTo, setUpTo] = useState('');
   // Celebrate only what is completed on this visit, not entries opened already memorized.
@@ -58,16 +57,10 @@ export function ItemPage({ id }: { id: string }) {
 
       {item.status !== 'memorized' && <ItemProgress item={item} />}
 
-      <div className="row">
-        <p className="hint grow">{t.tapAyah}</p>
-        <button className="btn small quiet" aria-pressed={hidden} onClick={() => setHidden(!hidden)}>
-          {hidden ? t.show : t.hide}
-        </button>
-      </div>
+      <p className="hint">{t.tapAyah}</p>
 
       <Mushaf
         range={item}
-        hidden={hidden}
         mark={(n) => (
           <button
             className="ayah-mark"

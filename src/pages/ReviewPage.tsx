@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useApp } from '../app-context.tsx';
 import { dueItems, nextInterval, type Grade, type Item } from '../lib/state.ts';
 import { Mushaf } from '../ui/Mushaf.tsx';
@@ -33,7 +32,6 @@ export function ReviewPage() {
 
 function ReviewCard({ item }: { item: Item }) {
   const { dispatch, t, today } = useApp();
-  const [shown, setShown] = useState(false);
   const grades: Grade[] = ['forgot', 'hard', 'easy'];
 
   return (
@@ -42,10 +40,7 @@ function ReviewCard({ item }: { item: Item }) {
         <ItemTitle item={item} />
       </h1>
       <p>{t.recite}</p>
-      <button className="btn quiet" aria-pressed={shown} onClick={() => setShown(!shown)}>
-        {shown ? t.hide : t.show}
-      </button>
-      {shown && <Mushaf range={item} mark={(n) => <span className="ayah-mark">{n}</span>} />}
+      <Mushaf range={item} startLevel={3} mark={(n) => <span className="ayah-mark">{n}</span>} />
       <div className="grades" role="group" aria-label={t.howWas}>
         <p>{t.howWas}</p>
         {grades.map((grade) => (

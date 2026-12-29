@@ -1,6 +1,7 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useApp } from '../app-context.tsx';
 import { RECITERS, REPEATS } from '../lib/audio.ts';
+import { hiddenWords, HIDE_LEVELS, type HideLevel } from '../lib/hide.ts';
 import { ayahText, basmala, type QuranText } from '../lib/quran.ts';
 import { rangeAyahs, type Range } from '../lib/state.ts';
 import { Icon, WithQuran } from './parts.tsx';
@@ -8,7 +9,7 @@ import { usePlayer } from './usePlayer.ts';
 
 interface Props {
   range: Range;
-  hidden?: boolean;
+  startLevel?: HideLevel;
   /** The numbered control beside each ayah. */
   mark: (ayah: number) => ReactNode;
 }
@@ -18,8 +19,9 @@ export function Mushaf(props: Props) {
   return <WithQuran>{(text) => <Page text={text} {...props} />}</WithQuran>;
 }
 
-function Page({ text, range, hidden, mark }: Props & { text: QuranText }) {
+function Page({ text, range, startLevel = 0, mark }: Props & { text: QuranText }) {
   const { state, dispatch, t } = useApp();
+  const [level, setLevel] = useState<HideLevel>(startLevel);
   const player = usePlayer(state.audio);
   const active = useRef<HTMLDivElement>(null);
   const playing = player.current?.ayah;
@@ -82,7 +84,18 @@ function Page({ text, range, hidden, mark }: Props & { text: QuranText }) {
           {t.audioError}
         </p>
       )}
-      <div className={hidden ? 'mushaf veiled' : 'mushaf'} dir="rtl" lang="ar">
+      <div className="hide-row">
+        <span id="hide-label">{t.hideWords}</span>
+        <div className="segments repeats" role="group" aria-labelledby="hide-label">
+          {HIDE_LEVELS.map((l) => (
+            <button key={l} aria-pressed={level === l} onClick={() => setLevel(l)}>
+              {t.hideLevels[l]}
+            </button>
+          ))}
+        </div>
+      </div>
+      {level > 0 && <p className="hint">{t.hideHelp}</p>}
+      <div className="mushaf" dir="rtl" lang="ar">
         {opening && <p className="basmala">{opening}</p>}
         {rangeAyahs(range).map((n) => (
           <div
@@ -100,10 +113,44 @@ function Page({ text, range, hidden, mark }: Props & { text: QuranText }) {
                 <Icon name={playing === n ? 'stop' : 'listen'} />
               </button>
             </div>
-            <p>{ayahText(text, range.surah, n)}</p>
+            <AyahWords
+              // A new level starts with nothing revealed.
+              key={level}
+              words={ayahText(text, range.surah, n)}
+              seed={range.surah * 300 + n}
+              level={level}
+            />
           </div>
         ))}
       </div>
     </>
+  );
+}
+
+function AyahWords({ words, seed, level }: { words: string; seed: number; level: HideLevel }) {
+  const { t } = useApp();
+  const [revealed, setRevealed] = useState<number[]>([]);
+  if (level === 0) return <p>{words}</p>;
+  const list = words.split(' ');
+  const hidden = hiddenWords(list.length, seed, level);
+  return (
+    <p>
+      {list.map((word, i) => (
+        <Fragment key={i}>
+          {i > 0 && ' '}
+          {hidden.has(i) && !revealed.includes(i) ? (
+            <button
+              className="hidden-word"
+              aria-label={t.hiddenWord}
+              onClick={() => setRevealed([...revealed, i])}
+            >
+              {word}
+            </button>
+          ) : (
+            word
+          )}
+        </Fragment>
+      ))}
+    </p>
   );
 }
