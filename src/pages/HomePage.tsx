@@ -1,13 +1,18 @@
+import { useState } from 'react';
 import { useApp } from '../app-context.tsx';
-import { surahName } from '../lib/i18n.ts';
 import { getBadges, getProgress, nextMilestone } from '../lib/progress.ts';
-import { SURAHS } from '../lib/quran.ts';
+import { showList } from './ListsPage.tsx';
 import { dueItems, GOAL_LIMITS, weakAyahs } from '../lib/state.ts';
 import { DailySection } from '../ui/Daily.tsx';
+import { Mosaic } from '../ui/Mosaic.tsx';
 import { Bar, Icon, ItemProgress, ItemTitle, Star } from '../ui/parts.tsx';
+
+/** The rest are one tap away, in the lists. */
+const SHOWN = 3;
 
 export function HomePage() {
   const { state, dispatch, t, today } = useApp();
+  const [editing, setEditing] = useState(false);
   const progress = getProgress(state, today);
   const { dailyGoal: goal } = state;
   const left = goal - progress.today;
@@ -35,31 +40,44 @@ export function HomePage() {
           <b>{progress.today}</b>
           <small>{t.ofSteps(goal)}</small>
         </Star>
-        <h1>{cheer}</h1>
-        <p className="streak">{progress.streak ? t.streak(progress.streak) : t.noStreak}</p>
-        <div className="goal">
+        <div className="hero-text">
+          <h1>{cheer}</h1>
+          <p className="streak">{progress.streak ? t.streak(progress.streak) : t.noStreak}</p>
           <button
-            className="chip"
-            aria-label={t.goalLess}
-            disabled={goal <= GOAL_LIMITS.min}
-            onClick={() => dispatch({ type: 'setGoal', goal: goal - 1 })}
+            className="goal-edit"
+            aria-expanded={editing}
+            onClick={() => setEditing(!editing)}
           >
-            <Icon name="minus" />
-          </button>
-          <span>
-            {t.goalToday}: <b>{goal}</b>
-          </span>
-          <button
-            className="chip"
-            aria-label={t.goalMore}
-            disabled={goal >= GOAL_LIMITS.max}
-            onClick={() => dispatch({ type: 'setGoal', goal: goal + 1 })}
-          >
-            <Icon name="plus" />
+            {t.goalEdit} <Icon name="edit" />
           </button>
         </div>
-        <p className="hint">{t.stepsHelp}</p>
       </section>
+      {editing && (
+        <div className="panel">
+          <div className="goal">
+            <button
+              className="chip"
+              aria-label={t.goalLess}
+              disabled={goal <= GOAL_LIMITS.min}
+              onClick={() => dispatch({ type: 'setGoal', goal: goal - 1 })}
+            >
+              <Icon name="minus" />
+            </button>
+            <span>
+              {t.goalToday}: <b>{goal}</b>
+            </span>
+            <button
+              className="chip"
+              aria-label={t.goalMore}
+              disabled={goal >= GOAL_LIMITS.max}
+              onClick={() => dispatch({ type: 'setGoal', goal: goal + 1 })}
+            >
+              <Icon name="plus" />
+            </button>
+          </div>
+          <p className="hint">{t.stepsHelp}</p>
+        </div>
+      )}
 
       {state.items.length === 0 ? (
         <a className="btn wide" href="#/add">
@@ -76,7 +94,9 @@ export function HomePage() {
           </a>
         </section>
       ) : (
-        <p className="note">{t.reviewNone}</p>
+        <p className="all-done">
+          <Icon name="check" /> {t.reviewNone}
+        </p>
       )}
 
       {weak > 0 && (
@@ -95,15 +115,23 @@ export function HomePage() {
         <section>
           <h2>{learning.length > 0 ? t.continueTitle : t.nextUp}</h2>
           <ul className="cards">
-            {(learning.length > 0 ? learning : [upNext!]).map((item) => (
+            {(learning.length > 0 ? learning.slice(0, SHOWN) : [upNext!]).map((item) => (
               <li key={item.id}>
-                <a className="card" href={`#/item/${item.id}`}>
-                  <ItemTitle item={item} />
-                  <ItemProgress item={item} />
+                <a className="card onward" href={`#/item/${item.id}`}>
+                  <div className="grow">
+                    <ItemTitle item={item} />
+                    <ItemProgress item={item} />
+                  </div>
+                  <Icon name="next" />
                 </a>
               </li>
             ))}
           </ul>
+          {learning.length > SHOWN && (
+            <a className="btn small quiet" href="#/lists" onClick={() => showList('learning')}>
+              {t.seeAll(learning.length)}
+            </a>
+          )}
         </section>
       )}
 
@@ -124,25 +152,7 @@ export function HomePage() {
         ) : (
           <p>{t.allDone}</p>
         )}
-        <ul className="mosaic">
-          {SURAHS.map((s, i) => {
-            const share = progress.perSurah[i]! / s.ayahs;
-            const name = `${s.id}. ${surahName(s, state.lang)}: ${t.ofAyahs(progress.perSurah[i]!, s.ayahs)}`;
-            return (
-              <li
-                key={s.id}
-                title={name}
-                aria-label={name}
-                className={share === 1 ? 'done' : undefined}
-                // A started surah shows at least a sliver, even one ayah of Al-Baqarah.
-                style={{ '--fill': `${share && Math.max(14, share * 100)}%` } as React.CSSProperties}
-              >
-                {s.id}
-              </li>
-            );
-          })}
-        </ul>
-        <p className="hint">{t.mosaicHelp}</p>
+        <Mosaic perSurah={progress.perSurah} />
       </section>
 
       <section>
