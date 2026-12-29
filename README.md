@@ -37,7 +37,9 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
 - **Backup:** save the lists and progress to a file and restore them on any device.
 - **Ayah and hadith of the day:** a new one every day, in Arabic with the Turkish or English translation
   of the chosen language. They are part of the app, so they need no connection of their own.
-- **Turkish and English** interface, **light and dark** themes. Ayahs are shown in Arabic only.
+- **Turkish and English** interface, **light and dark** themes.
+- **Translation:** under every ayah, in the chosen language, with the translator's notes. One button hides it.
+  The game stays in Arabic.
 
 ## Recent changes
 
@@ -126,12 +128,12 @@ The Arabic text is the **Tanzil** text in modern (Simple) spelling, included ver
 checksum. This edition has no pause (waqf) marks. See [SOURCES.md](src/data/SOURCES.md) for origin and
 verification.
 
-## Ayah and hadith of the day
+## Translations and hadiths
 
-The ayah translations are from [QuranEnc.com](https://quranenc.com) (Ali Özek and others in Turkish,
+The translations under the ayahs and of the ayah of the day are from [QuranEnc.com](https://quranenc.com) (Ali Özek and others in Turkish,
 Saheeh International in English) and the hadiths from [HadeethEnc.com](https://hadeethenc.com), all
 unmodified. The home page names the surah and the hadith collections; the credits are under **Sources**
-at the end of My lists. Everywhere else the app shows ayahs in Arabic only.
+at the end of My lists.
 
 ## Recitations
 

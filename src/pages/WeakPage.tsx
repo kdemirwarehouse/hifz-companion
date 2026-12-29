@@ -2,10 +2,12 @@ import { useApp } from '../app-context.tsx';
 import { surahName } from '../lib/i18n.ts';
 import { ayahText, getSurah } from '../lib/quran.ts';
 import { weakAyahs } from '../lib/state.ts';
+import { Meaning, useTranslation } from '../ui/Meaning.tsx';
 import { Icon, WithQuran } from '../ui/parts.tsx';
 
 export function WeakPage() {
   const { state, dispatch, t } = useApp();
+  const translation = useTranslation();
   const weak = weakAyahs(state);
 
   return (
@@ -37,6 +39,7 @@ export function WeakPage() {
                     <p className="quran" lang="ar" dir="rtl">
                       {ayahText(text, surah, ayah)}
                     </p>
+                    <Meaning translation={translation} surah={surah} ayah={ayah} />
                     <button
                       className="btn small quiet"
                       onClick={() => dispatch({ type: 'setWeak', surah, ayah, weak: false })}

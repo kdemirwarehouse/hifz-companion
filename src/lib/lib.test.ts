@@ -4,6 +4,7 @@ import text from '../data/quran.json';
 import { audioUrl, ayahNumber, nextPosition, parseAudio, silence } from './audio.ts';
 import daily from '../data/daily.json';
 import { booksOf, pickFor } from './daily.ts';
+import { loadTranslation } from './translation.ts';
 import { readBackup, writeBackup } from './backup.ts';
 import { addDays, daysBetween } from './dates.ts';
 import { hiddenWords } from './hide.ts';
@@ -187,6 +188,27 @@ describe('progress', () => {
   it('has no milestone after the whole Quran', () => {
     expect(nextMilestone(0)).toEqual({ from: 0, to: 1 });
     expect(nextMilestone(6236)).toBeNull();
+  });
+});
+
+describe('translations', () => {
+  const files = {
+    tr: 'e6d66fb969e86a827f1ee80d8cf8d7cc7201cb64772b22c5ea6c86ad5534a7f6',
+    en: 'a21bf8fadeb8bb494b881b16846d51571ed9b3a76e4bd083e793b8e46713140e',
+  };
+  it.each(['tr', 'en'] as const)('are exactly the imported file and complete (%s)', async (lang) => {
+    const data = await loadTranslation(lang);
+    expect(createHash('sha256').update(JSON.stringify(data)).digest('hex')).toBe(files[lang]);
+    expect(data.text.map((s) => s.length)).toEqual(SURAHS.map((s) => s.ayahs));
+    expect(data.text.flat().every((s) => s.trim())).toBe(true);
+    for (const d of daily.ayahs) expect(d[lang]).toBe(data.text[d.surah - 1]![d.ayah - 1]);
+    // Every number in the text leads to a note.
+    data.text.forEach((ayahs, s) =>
+      ayahs.forEach((text, a) => {
+        const notes = data.notes[`${s + 1}:${a + 1}`] ?? '';
+        for (const number of text.match(/\[\d+\]/g) ?? []) expect(notes).toContain(number);
+      }),
+    );
   });
 });
 

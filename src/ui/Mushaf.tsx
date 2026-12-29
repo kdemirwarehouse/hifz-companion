@@ -4,6 +4,7 @@ import { RECITERS, REPEATS, SPEEDS } from '../lib/audio.ts';
 import { hiddenWords, HIDE_LEVELS, type HideLevel } from '../lib/hide.ts';
 import { ayahText, basmala, type QuranText } from '../lib/quran.ts';
 import { rangeAyahs, type Range } from '../lib/state.ts';
+import { Meaning, useTranslation } from './Meaning.tsx';
 import { Icon, WithQuran } from './parts.tsx';
 import { useSharedPlayer } from './PlayerBar.tsx';
 
@@ -25,6 +26,7 @@ export function Mushaf(props: Props) {
 function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }) {
   const { state, dispatch, t } = useApp();
   const [panel, setPanel] = useState<'sound' | 'hide' | null>(null);
+  const translation = useTranslation();
   const player = useSharedPlayer();
   const active = useRef<HTMLDivElement>(null);
   const { current } = player;
@@ -68,6 +70,13 @@ function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }
           onClick={() => setPanel(panel === 'hide' ? null : 'hide')}
         >
           {t.hideWords}
+        </button>
+        <button
+          className="btn small quiet toggle"
+          aria-pressed={state.translation}
+          onClick={() => dispatch({ type: 'setTranslation', shown: !state.translation })}
+        >
+          {t.translation}
         </button>
       </div>
       {panel === 'sound' && (
@@ -141,13 +150,16 @@ function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }
                 <Icon name={playing === n ? 'stop' : 'listen'} />
               </button>
             </div>
-            <AyahWords
-              // A new level starts with nothing revealed.
-              key={level}
-              words={ayahText(text, range.surah, n)}
-              seed={range.surah * 300 + n}
-              level={level}
-            />
+            <div className="ayah-text">
+              <AyahWords
+                // A new level starts with nothing revealed.
+                key={level}
+                words={ayahText(text, range.surah, n)}
+                seed={range.surah * 300 + n}
+                level={level}
+              />
+              <Meaning translation={translation} surah={range.surah} ayah={n} />
+            </div>
           </div>
         ))}
       </div>
