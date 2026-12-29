@@ -46,6 +46,33 @@ export function nextPosition(at: PlayPosition, length: number, repeat: number): 
   return at.index + 1 < length ? { index: at.index + 1, turn: 1 } : null;
 }
 
+/**
+ * A few seconds of silence as a WAV file. Phones leave short sounds without media controls (Chrome on
+ * Android wants more than 5 seconds), and most ayahs are shorter. Looping this beside them makes the
+ * whole recitation count as one long piece.
+ */
+export function silence(): Blob {
+  const rate = 8000;
+  const length = rate * 10;
+  const header = new DataView(new ArrayBuffer(44));
+  const text = (at: number, value: string) =>
+    [...value].forEach((c, i) => header.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF');
+  header.setUint32(4, 36 + length, true);
+  text(8, 'WAVEfmt ');
+  header.setUint32(16, 16, true);
+  header.setUint16(20, 1, true); // PCM
+  header.setUint16(22, 1, true); // mono
+  header.setUint32(24, rate, true);
+  header.setUint32(28, rate, true); // bytes per second
+  header.setUint16(32, 1, true);
+  header.setUint16(34, 8, true); // bits per sample
+  text(36, 'data');
+  header.setUint32(40, length, true);
+  // The middle of the range is silence in 8-bit audio.
+  return new Blob([header, new Uint8Array(length).fill(128)], { type: 'audio/wav' });
+}
+
 export function parseAudio(raw: unknown): AudioPrefs {
   const value = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
   return {
