@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import text from '../data/quran.json';
 import { audioUrl, ayahNumber, nextPosition, parseAudio } from './audio.ts';
 import { addDays, daysBetween } from './dates.ts';
+import { hiddenWords } from './hide.ts';
 import { currentStreak, getProgress, longestStreak, nextMilestone } from './progress.ts';
 import { buildIndex, makeQuestion, makeRound, ROUND_LENGTH, type Mode } from './quiz.ts';
 import { ayahText, basmala, searchSurahs, skeleton, SURAHS, TOTAL_AYAHS } from './quran.ts';
@@ -76,6 +77,25 @@ describe('dates', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDays('2027-03-28', 1)).toBe('2027-03-29');
     expect(daysBetween('2026-12-27', '2027-01-03')).toBe(7);
+  });
+});
+
+describe('hiding words', () => {
+  it('adds words level by level until all are hidden', () => {
+    for (const count of [1, 2, 7, 128]) {
+      for (let seed = 1; seed < 40; seed++) {
+        const [none, few, half, all] = ([0, 1, 2, 3] as const).map((l) => hiddenWords(count, seed, l));
+        expect([none!.size, few!.size, half!.size, all!.size]).toEqual([
+          0,
+          Math.ceil(count / 4),
+          Math.ceil(count / 2),
+          count,
+        ]);
+        for (const word of few!) expect(half!.has(word)).toBe(true);
+      }
+    }
+    expect(hiddenWords(20, 3, 1)).toEqual(hiddenWords(20, 3, 1));
+    expect(hiddenWords(20, 3, 1)).not.toEqual(hiddenWords(20, 4, 1));
   });
 });
 
