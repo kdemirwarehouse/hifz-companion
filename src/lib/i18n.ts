@@ -95,7 +95,7 @@ const tr = {
   listenAll: 'Dinle',
   pause: 'Duraklat',
   resume: 'Devam et',
-  sound: 'Ses ayarı',
+  sound: 'Ses',
   stop: 'Durdur',
   reciter: 'Hafız',
   repeatEach: 'Her ayeti tekrarla',

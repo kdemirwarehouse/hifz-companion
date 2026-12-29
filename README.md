@@ -14,16 +14,18 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
 - **Three lists:** Memorized, Learning and To memorize. Add a whole surah, a single ayah or any range.
   Shortcuts cover common picks such as the short prayer surahs and Ayat al-Kursi.
 - **Ayah-by-ayah progress:** tap an ayah's number once you know it. When the last one is marked, the
-  entry moves to Memorized.
+  entry moves to Memorized. Long surahs offer a jump to where you left off, and marking many ayahs at
+  once can be undone.
 - **Listening:** play one ayah or the whole range, repeat each ayah 1, 3, 5 or 10 times, slow it down
-  and choose between three reciters.
+  and choose between three reciters. Pause and resume in the app or on the lock screen.
 - **Gradual hiding:** hide some, half or all of the words, and tap a word's place to reveal it.
-- **Spaced review:** memorized entries come back for review. *Easy* doubles the wait (up to 60 days),
+- **Spaced review:** memorized entries come back for review. Recite, reveal the text to check, then grade
+  yourself; a mistaken grade can be undone. *Easy* doubles the wait (up to 60 days),
   *Hard* halves it and *Forgot* brings the entry back tomorrow.
 - **Weak ayahs:** misses in the game and ayahs flagged in a review gather on one page, with a game round
   of their own. Right answers clear them.
 - **Motivation:** a daily goal, a streak, milestones, badges and a 114-tile mosaic that fills with
-  colour as surahs are memorized.
+  colour as surahs are memorized. Tap a tile to see the surah's name and progress.
 - **Complete the ayah:** rounds of 10 multiple-choice questions: the missing word, the ending, or the
   next ayah. A wrong answer on a memorized entry brings its review forward to today.
 - **Backup:** save the lists and progress to a file and restore them on any device.

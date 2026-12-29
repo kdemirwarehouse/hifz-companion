@@ -46,8 +46,13 @@ function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }
             else player.pause();
           }}
         >
-          <Icon name={playing && !player.paused ? 'pause' : 'listen'} />{' '}
-          {!playing ? t.listenAll : player.paused ? t.resume : t.pause}
+          <Icon name={playing && !player.paused ? 'pause' : 'listen'} />
+          {/* While playing, the row also holds the stop button and the count, so the icon speaks. */}
+          {playing ? (
+            <span className="sr">{player.paused ? t.resume : t.pause}</span>
+          ) : (
+            t.listenAll
+          )}
           {playing && state.audio.repeat > 1 && (
             <small>
               {player.turn} / {state.audio.repeat}
@@ -67,11 +72,12 @@ function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }
           {t.sound}
         </button>
         <button
-          className="btn small quiet"
+          className="btn small quiet toggle"
+          aria-label={`${t.hideWords}: ${t.hideLevels[level]}`}
           aria-expanded={panel === 'hide'}
           onClick={() => setPanel(panel === 'hide' ? null : 'hide')}
         >
-          {level === 0 ? t.hideWords : `${t.hideWords}: ${t.hideLevels[level]}`}
+          {t.hideWords}
         </button>
       </div>
       {panel === 'sound' && (
