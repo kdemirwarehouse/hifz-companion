@@ -1,5 +1,4 @@
 import nodemailer from 'nodemailer';
-import { diyanet, oncePerDay } from './diyanet.js';
 
 /**
  * Redis over HTTPS, as Upstash serves it.
@@ -59,26 +58,11 @@ export function gmail(user, pass) {
   };
 }
 
-/** @typedef {Record<string, string | undefined>} Env */
-
-const redisFrom = (/** @type {Env} */ env) => {
+/** The services named in the environment, or null while any of them is missing. */
+export function servicesFrom(/** @type {Record<string, string | undefined>} */ env) {
   const url = env.KV_REST_API_URL ?? env.UPSTASH_REDIS_REST_URL;
   const token = env.KV_REST_API_TOKEN ?? env.UPSTASH_REDIS_REST_TOKEN;
-  return url && token ? connectRedis(url, token) : null;
-};
-
-/** What accounts need from the environment, or null while any of it is missing. */
-export function servicesFrom(/** @type {Env} */ env) {
-  const redis = redisFrom(env);
   const { GMAIL_USER, GMAIL_APP_PASSWORD } = env;
-  if (!redis || !GMAIL_USER || !GMAIL_APP_PASSWORD) return null;
-  return { redis, sendCode: gmail(GMAIL_USER, GMAIL_APP_PASSWORD) };
-}
-
-/** Diyanet's ayah and hadith of the day, or null while its account is missing. */
-export function dailyFrom(/** @type {Env} */ env) {
-  const redis = redisFrom(env);
-  const { DIYANET_EMAIL, DIYANET_PASSWORD } = env;
-  if (!redis || !DIYANET_EMAIL || !DIYANET_PASSWORD) return null;
-  return oncePerDay(redis, diyanet(DIYANET_EMAIL, DIYANET_PASSWORD));
+  if (!url || !token || !GMAIL_USER || !GMAIL_APP_PASSWORD) return null;
+  return { redis: connectRedis(url, token), sendCode: gmail(GMAIL_USER, GMAIL_APP_PASSWORD) };
 }
