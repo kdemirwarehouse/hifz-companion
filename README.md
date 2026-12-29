@@ -34,6 +34,8 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
 - **Account (optional):** sign in with a 6-digit code sent by email; there is no password. Lists,
   progress and weak ayahs are then saved to the account and shared between devices. The app works fully
   without one.
+- **Works offline:** after the first visit the whole app is on the device, except the recitations and the
+  account. It updates itself when there is a connection.
 - **Backup:** save the lists and progress to a file and restore them on any device.
 - **Ayah and hadith of the day:** a new one every day, in Arabic with the Turkish or English translation
   of the chosen language. They are part of the app, so they need no connection of their own.
