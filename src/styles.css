@@ -1720,3 +1720,12 @@ main:has(.grades) + .undo {
     animation: none;
   }
 }
+.reminder {
+  gap: 0;
+}
+.reminder .goal-edit {
+  align-self: center;
+}
+.reminder .row select {
+  flex: 1;
+}

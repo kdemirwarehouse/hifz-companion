@@ -62,3 +62,22 @@ worker.addEventListener('fetch', (/** @type {any} */ event) => {
       : find(request).then((saved) => saved ?? fetch(request)),
   );
 });
+
+worker.addEventListener('push', (/** @type {any} */ event) => {
+  const { title, body } = event.data.json();
+  event.waitUntil(
+    // The tag lets today's reminder take the place of yesterday's.
+    worker.registration.showNotification(title, { body, icon: 'icon-192.png', tag: 'review' }),
+  );
+});
+
+worker.addEventListener('notificationclick', (/** @type {any} */ event) => {
+  event.notification.close();
+  event.waitUntil(
+    worker.clients.matchAll({ type: 'window' }).then(async (/** @type {any[]} */ [open]) => {
+      if (!open) return worker.clients.openWindow('./#/review');
+      // Whatever was being done in the app stays as it was.
+      return open.focus();
+    }),
+  );
+});

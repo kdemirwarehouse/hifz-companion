@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 
 /**
  * Redis over HTTPS, as Upstash serves it.

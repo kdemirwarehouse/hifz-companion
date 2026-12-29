@@ -59,6 +59,11 @@ export const logIn = async (email: string, code: string) =>
 export const logOut = () => expectOk(call('POST', 'logout', {}));
 export const getLists = async () => readLists(await expectOk(call('GET', 'lists')));
 
+export const getReminderKey = async () => String((await expectOk(call('GET', 'reminder'))).key);
+export const putReminder = (reminder: object, closing: boolean) =>
+  expectOk(call('PUT', 'reminder', reminder, closing));
+export const deleteReminder = (endpoint: string) => expectOk(call('DELETE', 'reminder', { endpoint }));
+
 /** Saves on top of `version`, or answers what another device saved in the meantime. */
 export async function putLists(version: number, state: unknown, closing: boolean) {
   const result = await call('PUT', 'lists', { version, state }, closing);
