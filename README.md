@@ -5,9 +5,9 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
 
 **Live app:** <https://hifz-companion-theta.vercel.app>
 
-| Today | Study | Game (dark) |
+| Today | Study, with the player | Game (dark) |
 | --- | --- | --- |
-| ![Today screen](docs/today.png) | ![Study screen](docs/study.png) | ![Game screen](docs/game-dark.png) |
+| ![Today screen](docs/today.png) | ![Study screen with the player bar](docs/study.png) | ![Game screen](docs/game-dark.png) |
 
 ## Features
 
@@ -17,8 +17,10 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
   entry moves to Memorized. Long surahs offer a jump to where you left off, and marking many ayahs at
   once can be undone.
 - **Listening:** play one ayah or the whole range, repeat each ayah 1, 3, 5 or 10 times, slow it down
-  and choose between three reciters. Pause, resume and skip in the app, on the
-  lock screen or from the notification. A player bar with seeking stays on screen from page to page.
+  and choose between three reciters.
+- **Player:** a bar above the tabs pauses, skips to the previous or next ayah and seeks within one. The
+  recitation goes on while you move between pages, and the lock screen and notification have controls
+  too.
 - **Gradual hiding:** hide some, half or all of the words, and tap a word's place to reveal it.
 - **Spaced review:** memorized entries come back for review. Recite, reveal the text to check, then grade
   yourself; a mistaken grade can be undone. *Easy* doubles the wait (up to 60 days),
@@ -29,12 +31,22 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
   colour as surahs are memorized. Tap a tile to see the surah's name and progress.
 - **Complete the ayah:** rounds of 10 multiple-choice questions: the missing word, the ending, or the
   next ayah. A wrong answer on a memorized entry brings its review forward to today.
-- **Account (optional):** sign in with a 6-digit code sent by email, without a password, and the lists
-  are saved to the account and shared between devices. The app works fully without one.
+- **Account (optional):** sign in with a 6-digit code sent by email; there is no password. Lists,
+  progress and weak ayahs are then saved to the account and shared between devices. The app works fully
+  without one.
 - **Backup:** save the lists and progress to a file and restore them on any device.
 - **Ayah and hadith of the day:** a new one every day, in Arabic with the Turkish or English translation
   of the chosen language. They are part of the app, so they need no connection of their own.
 - **Turkish and English** interface, **light and dark** themes. Ayahs are shown in Arabic only.
+
+## Recent changes
+
+- **Accounts** with email code sign-in, and lists that follow you from device to device.
+- **Player bar** that stays on screen while you use the rest of the app.
+- **Lock screen and notification controls**, also for ayahs shorter than 5 seconds.
+- **Reworked review and game:** reveal before grading, undo, and clearer right and wrong answers.
+- **Shorter way to the text**, larger touch targets, better contrast and a soft press on buttons.
+- **Ayah and hadith of the day** on the home page.
 
 ## Getting started
 
@@ -52,18 +64,29 @@ npm run dev
 | `npm run build` | Type-check and build into `dist/` |
 | `npm run preview` | Serve the build locally |
 
-`dist/` is a static site. Vercel builds and publishes it on every push to `main`. Open the live app on a
+Vercel builds and publishes every push to `main`: `dist/` as a static site, and `api/` as server
+functions. Open the live app on a
 phone and use "Add to Home Screen" to launch it like an app.
 
 ## Where your data lives
 
-Lists and progress are stored in the browser (`localStorage`) of the device you use. When you are signed
-in, a copy is also kept in your account, and changes made on two devices are brought together rather
-than overwritten. Without an account, clearing the browser's site data erases the lists, so make a
-backup from **My lists → Backup** now and then. On iPhone, add the app to
-the Home Screen: Safari can clear the data of sites left unused for a while.
+Lists and progress are stored in the browser (`localStorage`) of the device you use.
 
-There is no offline mode yet either; opening the app needs a connection.
+- **Signed in:** a copy is also kept in your account. It is saved shortly after each change and when you
+  leave the app. Changes made without a connection wait on the device and are saved once it is back.
+  Changes made on two devices are brought together rather than overwritten. Signing out removes the
+  lists from the device, not from the account. Language, theme and sound settings stay on each device.
+- **Without an account:** clearing the browser's site data erases the lists, so make a backup from
+  **My lists → Backup** now and then. On iPhone, add the app to the Home Screen: Safari can clear the
+  data of sites left unused for a while.
+
+There is no offline mode yet; opening the app needs a connection.
+
+## No controls on the lock screen?
+
+The browser and the phone decide whether to show them. Open the app in the browser itself rather than
+inside a chat app. On Android, also allow the browser's notifications and notifications on the lock
+screen.
 
 ## Setting up accounts
 
@@ -90,7 +113,8 @@ src/
   ui/        Shared components
 ```
 
-Built with React, TypeScript and Vite.
+Built with React, TypeScript and Vite. Accounts run on Vercel Functions, with Upstash Redis for storage and
+Nodemailer for the emails.
 
 ## Quran text
 
