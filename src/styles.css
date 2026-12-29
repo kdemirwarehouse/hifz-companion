@@ -16,9 +16,14 @@
   --on-teal: #ffffff;
   --teal-wash: #d3ebe6;
   --gold: #a8740e;
+  /* Gold dark enough for small text. */
+  --gold-ink: #805804;
   --gold-wash: #f7e8c6;
   --red: #a93328;
   --red-wash: #f8dfda;
+  --tabs-h: 3.85rem;
+  /* Where bars that stick above the tabs sit. */
+  --above-tabs: calc(var(--tabs-h) + env(safe-area-inset-bottom));
   color-scheme: light;
   font-family: 'Figtree Variable', system-ui, sans-serif;
   line-height: 1.5;
@@ -34,6 +39,7 @@
   --on-teal: #06231f;
   --teal-wash: #17463f;
   --gold: #e3b557;
+  --gold-ink: #e3b557;
   --gold-wash: #43371a;
   --red: #f0998c;
   --red-wash: #4a2723;
@@ -51,7 +57,7 @@ body {
 #root {
   max-width: 34rem;
   margin: 0 auto;
-  padding: 0 1rem calc(6rem + env(safe-area-inset-bottom));
+  padding: 0 1rem calc(var(--above-tabs) + 2.25rem);
 }
 h1,
 h2,
@@ -90,6 +96,9 @@ button {
   cursor: pointer;
   touch-action: manipulation;
 }
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
 :focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
@@ -125,6 +134,7 @@ button {
 }
 .brand {
   flex: 1;
+  padding-block: 0.6rem;
   font-weight: 700;
   color: var(--teal);
 }
@@ -153,8 +163,9 @@ main > section {
   max-width: 11rem;
   display: grid;
   justify-items: center;
+  align-content: center;
   gap: 0.1rem;
-  padding: 0.55rem 0;
+  height: var(--tabs-h);
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--soft);
@@ -165,6 +176,9 @@ main > section {
 }
 
 /* Controls */
+.btn.wide {
+  width: 100%;
+}
 .btn {
   display: inline-flex;
   align-items: center;
@@ -213,6 +227,26 @@ main > section {
   background: var(--surface);
   font-size: 0.85rem;
   font-weight: 700;
+}
+a.chip,
+.chip.lang {
+  color: var(--ink);
+}
+.chip.lang {
+  grid-auto-flow: column;
+  gap: 0.15rem;
+  width: auto;
+  padding: 0 0.25rem;
+  border-radius: 2rem;
+}
+.lang span {
+  padding: 0.3rem 0.5rem;
+  border-radius: 2rem;
+  color: var(--soft);
+}
+.lang .on {
+  background: var(--teal);
+  color: var(--on-teal);
 }
 input,
 select {
@@ -314,7 +348,7 @@ select {
   font-variant-numeric: tabular-nums;
 }
 .streak {
-  color: var(--gold);
+  color: var(--gold-ink);
   font-weight: 650;
 }
 .goal {
@@ -334,7 +368,7 @@ select {
 
 /* Home */
 .review-call {
-  flex-direction: row !important;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -379,6 +413,8 @@ select {
   font-size: 0.85rem;
 }
 .daily a {
+  /* A larger touch area that leaves the line height alone. */
+  padding-block: 0.8rem;
   color: var(--teal);
 }
 .total {
@@ -516,7 +552,7 @@ select {
   gap: 0.3rem;
 }
 .due {
-  color: var(--gold);
+  color: var(--gold-ink);
   font-weight: 600;
 }
 .ar-name {
@@ -617,7 +653,7 @@ select {
 }
 .toast {
   position: fixed;
-  inset: auto 0 calc(5.5rem + env(safe-area-inset-bottom));
+  inset: auto 0 calc(var(--above-tabs) + 1.25rem);
   z-index: 3;
   width: max-content;
   max-width: 90vw;
@@ -771,7 +807,7 @@ select {
   grid-template-columns: repeat(4, 1fr);
 }
 .repeats button {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   font-size: 0.95rem;
 }
 .btn.toggle[aria-pressed='true'] {
@@ -781,12 +817,13 @@ select {
 .ayah-controls {
   display: grid;
   justify-items: center;
+  gap: 0.25rem;
 }
 .ayah-play {
   display: grid;
   place-items: center;
   width: 2.75rem;
-  height: 2.5rem;
+  height: 2.75rem;
   padding: 0;
   border: 0;
   background: none;
@@ -823,7 +860,8 @@ select {
 }
 .grades {
   position: sticky;
-  bottom: calc(4rem + env(safe-area-inset-bottom));
+  bottom: var(--above-tabs);
+  border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.5rem;
@@ -897,13 +935,14 @@ select {
   background: var(--teal-wash);
   color: inherit;
   border-radius: 0.3rem;
+  padding-inline: 0.25rem;
 }
 .blank {
   display: inline-block;
   min-width: 4rem;
   line-height: 1.5;
   border-bottom: 3px solid var(--gold);
-  color: var(--gold);
+  color: var(--gold-ink);
   text-align: center;
 }
 .ask {
@@ -937,7 +976,8 @@ select {
 }
 .answer-bar {
   position: sticky;
-  bottom: calc(4rem + env(safe-area-inset-bottom));
+  bottom: var(--above-tabs);
+  border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;

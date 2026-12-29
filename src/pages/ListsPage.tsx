@@ -26,7 +26,7 @@ export function ListsPage() {
           <Icon name="plus" /> {t.add}
         </a>
       </div>
-      <div className="segments">
+      <div className="segments" role="group" aria-label={t.lists}>
         {ORDER.map((status) => (
           <button
             key={status}
