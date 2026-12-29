@@ -108,7 +108,7 @@ cookies are stored only as hashes. `npm run dev` serves the app without the func
 
 ```
 api/         Entry point of the server functions
-server/      Sign-in codes, sessions and saved lists (with tests)
+server/      Sign-in codes, sessions, saved lists and Diyanet's daily texts (with tests)
 src/
   data/      Quran text, surah names and their sources
   lib/       Logic without UI: lists, reviews, progress, quiz, merging, translations (with tests)
@@ -131,6 +131,19 @@ verification.
 The ayah translations are from [QuranEnc.com](https://quranenc.com) (Ali Özek and others in Turkish,
 Saheeh International in English) and the hadiths from [HadeethEnc.com](https://hadeethenc.com), all
 unmodified. Everywhere else the app shows ayahs in Arabic only.
+
+In Turkish, the app can show the daily ayah and hadith of the **Presidency of Religious Affairs
+(Diyanet)** instead, from its [official service](https://awqatsalah.diyanet.gov.tr). This is off until
+these are in place:
+
+1. Send Diyanet the signed request form from that page. It answers with an account.
+2. In the Vercel project, add `DIYANET_EMAIL` and `DIYANET_PASSWORD` under **Settings → Environment
+   Variables**. The database from [Setting up accounts](#setting-up-accounts) is needed too.
+3. Redeploy.
+
+The server asks the service once a day, because it allows only 10 requests, and keeps the texts for at
+most two days. While the service is away, Turkish shows the last texts it has, then nothing, but never
+another source. The hadith comes without its Arabic.
 
 ## Recitations
 
