@@ -34,6 +34,8 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
 - **Account (optional):** sign in with a 6-digit code sent by email; there is no password. Lists,
   progress and weak ayahs are then saved to the account and shared between devices. The app works fully
   without one.
+- **Reminders:** a notification at the hour of your choice, only on days that have reviews. On an iPhone the
+  app must first be added to the home screen.
 - **Works offline:** after the first visit the whole app is on the device, except the recitations and the
   account. It updates itself when there is a connection.
 - **Backup:** save the lists and progress to a file and restore them on any device.
@@ -45,6 +47,10 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
 
 ## Recent changes
 
+- **Translation under every ayah**, with a button to hide it.
+- **Reminders** on days with reviews.
+- **Works offline**, except recitations and accounts.
+- **Every entry comes back within 30 days**; it was 60.
 - **Accounts** with email code sign-in, and lists that follow you from device to device.
 - **Player bar** that stays on screen while you use the rest of the app.
 - **Lock screen and notification controls**, also for ayahs shorter than 5 seconds.
@@ -108,11 +114,18 @@ Until these are in place, the app hides everything about accounts. In the Vercel
 Never put these values in the repository. Codes last 10 minutes and allow 5 guesses. Codes and session
 cookies are stored only as hashes. `npm run dev` serves the app without the functions in `api/`.
 
+## Reminders
+
+They use the same setup as accounts, but no sign-in. `vercel.json` starts `/api/remind` every hour; on the
+free plan it can be up to 15 minutes late. The key pair that signs the notifications is made on first use
+and stays in the database. The server knows only the device's push address, its language and time zone, the
+hour, and how many reviews fall on each day. It forgets a device after 30 days without a visit.
+
 ## Project structure
 
 ```
 api/         Entry point of the server functions
-server/      Sign-in codes, sessions and saved lists (with tests)
+server/      Sign-in codes, sessions, saved lists and reminders (with tests)
 src/
   data/      Quran text, surah names and their sources
   lib/       Logic without UI: lists, reviews, progress, quiz, merging, translations (with tests)
@@ -121,7 +134,7 @@ src/
 ```
 
 Built with React, TypeScript and Vite. Accounts run on Vercel Functions, with Upstash Redis for storage and
-Nodemailer for the emails.
+Nodemailer for the emails; `web-push` sends the reminders.
 
 ## Quran text
 
