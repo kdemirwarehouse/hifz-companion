@@ -4,6 +4,7 @@ import text from '../data/quran.json';
 import { audioUrl, ayahNumber, nextPosition, parseAudio, silence } from './audio.ts';
 import daily from '../data/daily.json';
 import { booksOf, pickFor } from './daily.ts';
+import { angleOf, formatTime, parseTime, turn, type Hand } from './clock.ts';
 import { dueDays } from './reminders.ts';
 import { loadTranslation } from './translation.ts';
 import { readBackup, writeBackup } from './backup.ts';
@@ -191,6 +192,33 @@ describe('progress', () => {
   it('has no milestone after the whole Quran', () => {
     expect(nextMilestone(0)).toEqual({ from: 0, to: 1 });
     expect(nextMilestone(6236)).toBeNull();
+  });
+});
+
+describe('clock', () => {
+  const at = (raw: string) => parseTime(raw)!;
+  const turned = (from: string, hand: Hand, angle: number) => formatTime(turn(at(from), hand, angle));
+  it('moves the minute hand in steps and carries over past twelve', () => {
+    expect(turned('20:00', 'minute', 91)).toBe('20:15');
+    expect(turned('20:55', 'minute', 2)).toBe('21:00');
+    expect(turned('20:00', 'minute', -30)).toBe('19:55');
+    expect(turned('23:55', 'minute', 0)).toBe('00:00');
+  });
+  it('moves the hour hand and keeps the minutes', () => {
+    expect(turned('20:30', 'hour', 285)).toBe('21:30');
+    expect(turned('11:30', 'hour', 15)).toBe('12:30');
+    expect(turned('12:10', 'hour', -25)).toBe('11:10');
+    expect(turned('00:00', 'hour', 330)).toBe('23:00');
+  });
+  it('stays put when a hand is held where it already is', () => {
+    for (let time = 0; time < 1440; time += 5) {
+      for (const hand of ['hour', 'minute'] as const) expect(turn(time, hand, angleOf(time, hand))).toBe(time);
+    }
+  });
+  it('reads what is saved, also from the first version', () => {
+    expect([parseTime('20:30'), parseTime('7'), parseTime('24:00'), parseTime('x'), parseTime(null)]).toEqual([
+      1230, 420, null, null, null,
+    ]);
   });
 });
 

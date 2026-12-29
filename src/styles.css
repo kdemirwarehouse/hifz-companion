@@ -1726,6 +1726,103 @@ main:has(.grades) + .undo {
 .reminder .goal-edit {
   align-self: center;
 }
-.reminder .row select {
-  flex: 1;
+.alarm {
+  gap: 1rem;
+}
+.alarm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.alarm-head output {
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.switch {
+  position: relative;
+  width: 3.5rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 2rem;
+  background: var(--soft);
+}
+.switch::before {
+  /* A larger touch area. */
+  position: absolute;
+  inset: -0.5rem;
+  content: '';
+}
+.switch::after {
+  position: absolute;
+  inset: 0.25rem auto 0.25rem 0.25rem;
+  width: 1.6rem;
+  border-radius: 50%;
+  background: var(--surface);
+  content: '';
+  transition: translate 0.2s ease-out;
+}
+.switch[aria-checked='true'] {
+  background: var(--teal);
+}
+.switch[aria-checked='true']::after {
+  translate: 1.4rem;
+}
+.clock {
+  width: min(100%, 17rem);
+  margin-inline: auto;
+  cursor: grab;
+  /* Dragging a hand must not scroll the page. */
+  touch-action: none;
+  user-select: none;
+}
+.clock:active {
+  cursor: grabbing;
+}
+.clock-face {
+  fill: var(--sunk);
+}
+.clock text {
+  fill: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.hand {
+  outline: none;
+}
+.hand line {
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.hand.hour {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+.hand.hour line {
+  stroke-width: 6;
+}
+.hand.minute {
+  fill: var(--teal);
+  stroke: var(--teal);
+}
+.hand:focus-visible circle {
+  stroke: var(--gold);
+  stroke-width: 3;
+}
+.clock-pin {
+  fill: var(--gold);
+}
+.alarm .segments {
+  grid-template-columns: 1fr 1fr;
+}
+.alarm .segments button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
 }

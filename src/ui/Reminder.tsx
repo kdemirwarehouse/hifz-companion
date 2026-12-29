@@ -1,20 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../app-context.tsx';
+import { DAY, formatTime, parseTime } from '../lib/clock.ts';
 import { dueDays, saveReminder, startReminder, stopReminder, support } from '../lib/reminders.ts';
+import { Clock } from './Clock.tsx';
 import { Icon } from './parts.tsx';
 
 const STORAGE_KEY = 'hifz-companion-reminder';
 const SAVE_DELAY_MS = 2000;
-const HOURS = Array.from({ length: 19 }, (_, i) => i + 5);
-const DEFAULT_HOUR = 20;
+const DEFAULT_TIME = 20 * 60;
 
-function savedHour(): number | null {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  const hour = Number(raw);
-  return raw !== null && HOURS.includes(hour) ? hour : null;
-}
-
-const clock = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
+const savedTime = () => parseTime(localStorage.getItem(STORAGE_KEY));
 
 /** Keeps the server's copy of the review days current. Shown nowhere; runs on every page. */
 export function ReminderSync() {
@@ -22,13 +17,13 @@ export function ReminderSync() {
   const { lang, items } = state;
   const days = JSON.stringify(dueDays(items, today));
   useEffect(() => {
-    const hour = support() === 'yes' && Notification.permission === 'granted' ? savedHour() : null;
-    if (hour === null) return;
+    const time = support() === 'yes' && Notification.permission === 'granted' ? savedTime() : null;
+    if (time === null) return;
     let waiting = true;
     const save = (closing: boolean) => {
       if (!waiting) return;
       waiting = false;
-      saveReminder({ hour, lang, days: JSON.parse(days) }, closing).catch(() => {});
+      saveReminder({ time, lang, days: JSON.parse(days) }, closing).catch(() => {});
     };
     const timer = setTimeout(save, SAVE_DELAY_MS, false);
     // People often close the app right after a review.
@@ -42,23 +37,18 @@ export function ReminderSync() {
   return null;
 }
 
-/** Turns the daily reminder on and off and picks its hour. */
+/** Turns the daily reminder on and off and picks its time. */
 export function ReminderSetting() {
   const { state, account, t, today } = useApp();
-  const [hour, setHour] = useState(savedHour);
-  const [picked, setPicked] = useState(hour ?? DEFAULT_HOUR);
+  const [saved, setSaved] = useState(savedTime);
+  const [picked, setPicked] = useState(saved ?? DEFAULT_TIME);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const able = support();
-  if (able === 'no' || (account.status === 'closed' && hour === null)) return null;
-  const on = hour !== null && able === 'yes' && Notification.permission === 'granted';
+  if (able === 'no' || (account.status === 'closed' && saved === null)) return null;
+  const on = saved !== null && able === 'yes' && Notification.permission === 'granted';
 
-  const keep = (next: number | null) => {
-    if (next === null) localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, String(next));
-    setHour(next);
-  };
   const attempt = async (work: () => Promise<void>) => {
     setBusy(true);
     setProblem('');
@@ -69,70 +59,70 @@ export function ReminderSetting() {
     }
     setBusy(false);
   };
-  const start = (at: number) =>
+  const start = (time: number) =>
     attempt(async () => {
       const days = dueDays(state.items, today);
-      if (!(await startReminder({ hour: at, lang: state.lang, days }))) {
+      if (!(await startReminder({ time, lang: state.lang, days }))) {
         setProblem(t.reminderBlocked);
         return;
       }
-      keep(at);
+      localStorage.setItem(STORAGE_KEY, formatTime(time));
+      setSaved(time);
     });
+  const stop = () =>
+    attempt(async () => {
+      await stopReminder();
+      localStorage.removeItem(STORAGE_KEY);
+      setSaved(null);
+    });
+  const pick = (time: number) => {
+    setPicked(time);
+    if (on && time !== saved) void start(time);
+  };
 
   return (
     <section className="reminder">
       <button className="goal-edit" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="bell" /> {on ? t.reminderOn(clock(hour)) : t.reminderOff}
+        <Icon name="bell" /> {on ? t.reminderOn(formatTime(saved)) : t.reminderOff}
       </button>
-      {open && (
+      {open && able === 'install' && (
         <div className="panel">
-          {able === 'install' ? (
-            <p>{t.reminderInstall}</p>
-          ) : (
-            <>
-              <p className="hint">{t.reminderHelp}</p>
-              <div className="row">
-                <select
-                  aria-label={t.reminderHour}
-                  value={picked}
-                  disabled={busy}
-                  onChange={(e) => {
-                    const at = Number(e.target.value);
-                    setPicked(at);
-                    if (on) void start(at);
-                  }}
+          <p>{t.reminderInstall}</p>
+        </div>
+      )}
+      {open && able === 'yes' && (
+        <div className="panel alarm">
+          <div className="alarm-head">
+            <output aria-label={t.reminderTime}>{formatTime(picked)}</output>
+            <button
+              className="switch"
+              role="switch"
+              aria-checked={on}
+              aria-label={t.reminder}
+              disabled={busy}
+              onClick={() => void (on ? stop() : start(picked))}
+            />
+          </div>
+          <Clock time={picked} onChange={setPicked} onDone={pick} />
+          <div className="segments repeats" role="group" aria-label={t.halfOfDay}>
+            {[t.beforeNoon, t.afterNoon].map((label, half) => {
+              const current = picked >= DAY / 2 ? 1 : 0;
+              return (
+                <button
+                  key={label}
+                  aria-pressed={half === current}
+                  onClick={() => half !== current && pick((picked + DAY / 2) % DAY)}
                 >
-                  {HOURS.map((h) => (
-                    <option key={h} value={h}>
-                      {clock(h)}
-                    </option>
-                  ))}
-                </select>
-                {on ? (
-                  <button
-                    className="btn quiet"
-                    disabled={busy}
-                    onClick={() =>
-                      attempt(async () => {
-                        await stopReminder();
-                        keep(null);
-                      })
-                    }
-                  >
-                    {t.turnOff}
-                  </button>
-                ) : (
-                  <button className="btn" disabled={busy} onClick={() => void start(picked)}>
-                    {t.turnOn}
-                  </button>
-                )}
-              </div>
-              {problem && (
-                <p className="warn" role="alert">
-                  {problem}
-                </p>
-              )}
-            </>
+                  <Icon name={half ? 'moon' : 'sun'} /> {label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="hint">{t.reminderHelp}</p>
+          {problem && (
+            <p className="warn" role="alert">
+              {problem}
+            </p>
           )}
         </div>
       )}
