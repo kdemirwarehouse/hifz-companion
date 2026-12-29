@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useApp } from '../app-context.tsx';
-import { RECITERS } from '../lib/audio.ts';
+import { RECITERS, REPEATS } from '../lib/audio.ts';
 import { ayahText, basmala, type QuranText } from '../lib/quran.ts';
 import { rangeAyahs, type Range } from '../lib/state.ts';
 import { Icon, WithQuran } from './parts.tsx';
@@ -53,6 +53,29 @@ function Page({ text, range, hidden, mark }: Props & { text: QuranText }) {
             </option>
           ))}
         </select>
+      </div>
+      <div className="listen">
+        <div className="segments repeats" role="group" aria-label={t.repeatEach}>
+          {REPEATS.map((repeat) => (
+            <button
+              key={repeat}
+              aria-label={t.times(repeat)}
+              aria-pressed={state.audio.repeat === repeat}
+              onClick={() => dispatch({ type: 'setAudio', audio: { repeat } })}
+            >
+              {repeat}×
+            </button>
+          ))}
+        </div>
+        <button
+          className="btn small quiet toggle"
+          aria-pressed={state.audio.speed < 1}
+          onClick={() =>
+            dispatch({ type: 'setAudio', audio: { speed: state.audio.speed < 1 ? 1 : 0.75 } })
+          }
+        >
+          {t.slow}
+        </button>
       </div>
       {player.failed && (
         <p className="warn" role="alert">
