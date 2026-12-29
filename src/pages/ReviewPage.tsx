@@ -31,7 +31,7 @@ export function ReviewPage() {
 }
 
 function ReviewCard({ item }: { item: Item }) {
-  const { dispatch, t, today } = useApp();
+  const { state, dispatch, t, today } = useApp();
   const grades: Grade[] = ['forgot', 'hard', 'easy'];
 
   return (
@@ -40,7 +40,24 @@ function ReviewCard({ item }: { item: Item }) {
         <ItemTitle item={item} />
       </h1>
       <p>{t.recite}</p>
-      <Mushaf range={item} startLevel={3} mark={(n) => <span className="ayah-mark">{n}</span>} />
+      <p className="hint">{t.flagHelp}</p>
+      <Mushaf
+        range={item}
+        startLevel={3}
+        mark={(n) => {
+          const weak = `${item.surah}:${n}` in state.weak;
+          return (
+            <button
+              className="ayah-mark flag"
+              aria-pressed={weak}
+              aria-label={t.ayahWeak(n)}
+              onClick={() => dispatch({ type: 'setWeak', surah: item.surah, ayah: n, weak: !weak })}
+            >
+              {n}
+            </button>
+          );
+        }}
+      />
       <div className="grades" role="group" aria-label={t.howWas}>
         <p>{t.howWas}</p>
         {grades.map((grade) => (

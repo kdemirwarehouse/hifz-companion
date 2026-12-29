@@ -105,6 +105,8 @@ const tr = {
   completed: (name: string) => `${name} tamamlandı, maşallah! 🎉`,
 
   recite: 'Ezberinden oku. Bitince metni açıp kontrol et.',
+  flagHelp: 'Zorlandığın ayetin numarasına dokun, zayıf ayetlerine eklensin.',
+  ayahWeak: (n: number) => `${n}. ayette zorlandım`,
   howWas: 'Nasıldı?',
   easy: 'Kolay',
   hard: 'Zorlandım',
@@ -253,6 +255,8 @@ const en: Strings = {
   completed: (name) => `${name} complete, mashallah! 🎉`,
 
   recite: 'Recite from memory, then reveal the text to check.',
+  flagHelp: 'Tap the number of an ayah you struggled with to add it to your weak ayahs.',
+  ayahWeak: (n) => `Struggled with ayah ${n}`,
   howWas: 'How did it go?',
   easy: 'Easy',
   hard: 'Hard',

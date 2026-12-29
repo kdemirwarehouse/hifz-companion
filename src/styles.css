@@ -640,6 +640,11 @@ select {
   background: var(--teal);
   color: var(--on-teal);
 }
+.ayah-mark.flag[aria-pressed='true'] {
+  border-color: var(--red);
+  background: var(--red-wash);
+  color: var(--red);
+}
 .celebrate {
   scroll-margin: 6rem;
   padding: 1rem;
