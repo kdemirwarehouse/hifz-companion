@@ -910,9 +910,29 @@ main:has(.grades) + .undo {
 .ayah + .ayah {
   border-top: 1px solid var(--line);
 }
-.ayah p {
+.ayah-text {
   flex: 1;
   min-width: 0;
+}
+.mushaf .meaning p,
+.meaning p {
+  margin: 0;
+  color: var(--soft);
+  font-family: 'Figtree Variable', system-ui, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  text-align: left;
+}
+.meaning {
+  padding-bottom: 0.5rem;
+}
+.meaning summary {
+  width: fit-content;
+  padding-block: 0.6rem;
+  color: var(--teal);
+  font-family: 'Figtree Variable', system-ui, sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 .hidden-word {
   padding: 0;

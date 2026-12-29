@@ -18,6 +18,12 @@
 ## surahs.json
 Surah names and ayah counts, from npm `quran-json@3.1.2`. Two Turkish spellings were corrected.
 
+## translation.tr.json, translation.en.json
+The translation of all 6,236 ayahs with the translators' notes, fetched from the QuranEnc.com API on
+2026-12-29. **Do not edit them**; a test locks the checksums. Turkish: Ali Özek and others,
+`turkish_shahin` v1.0.1 (it has no notes). English: Saheeh International, `english_saheeh` v1.1.2.
+The terms are under daily.json.
+
 ## daily.json
 Short ayahs and hadiths for the home page, picked by hand. Every text is copied verbatim: **do not
 edit it.** Only the verse and hadith selection and its order are ours.

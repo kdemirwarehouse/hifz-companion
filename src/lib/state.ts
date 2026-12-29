@@ -34,6 +34,8 @@ export interface State {
   dailyGoal: number;
   bestRound: number;
   audio: AudioPrefs;
+  /** Whether ayahs are shown with their translation. */
+  translation: boolean;
   lang: Lang;
   theme: Theme;
 }
@@ -54,6 +56,7 @@ export type Action =
   | { type: 'merge'; base: State | null; there: State }
   | { type: 'setGoal'; goal: number }
   | { type: 'setAudio'; audio: Partial<AudioPrefs> }
+  | { type: 'setTranslation'; shown: boolean }
   | { type: 'setLang'; lang: Lang }
   | { type: 'setTheme'; theme: Theme };
 
@@ -76,6 +79,7 @@ export function initialState(lang: Lang, theme: Theme): State {
     dailyGoal: 5,
     bestRound: 0,
     audio: DEFAULT_AUDIO,
+    translation: true,
     lang,
     theme,
   };
@@ -225,6 +229,8 @@ export function reduce(state: State, action: Action): State {
       return { ...state, dailyGoal: clampGoal(action.goal) };
     case 'setAudio':
       return { ...state, audio: { ...state.audio, ...action.audio } };
+    case 'setTranslation':
+      return { ...state, translation: action.shown };
     case 'setLang':
       return { ...state, lang: action.lang };
     case 'setTheme':
@@ -297,6 +303,7 @@ export function parseState(raw: unknown, fallback: State): State {
     dailyGoal: typeof raw.dailyGoal === 'number' && raw.dailyGoal >= 1 ? clampGoal(raw.dailyGoal) : fallback.dailyGoal,
     bestRound: typeof raw.bestRound === 'number' && raw.bestRound >= 0 ? raw.bestRound : 0,
     audio: parseAudio(raw.audio),
+    translation: raw.translation !== false,
     lang: raw.lang === 'tr' || raw.lang === 'en' ? raw.lang : fallback.lang,
     theme: raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : fallback.theme,
   };
