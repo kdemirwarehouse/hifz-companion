@@ -47,6 +47,7 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
 - **Reworked review and game:** reveal before grading, undo, and clearer right and wrong answers.
 - **Shorter way to the text**, larger touch targets, better contrast and a soft press on buttons.
 - **Ayah and hadith of the day** on the home page.
+- **Opening animation:** a mushaf opens when the app starts. A tap skips it.
 
 ## Getting started
 
