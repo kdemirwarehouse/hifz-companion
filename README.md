@@ -34,7 +34,7 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
 - **Account (optional):** sign in with a 6-digit code sent by email; there is no password. Lists,
   progress and weak ayahs are then saved to the account and shared between devices. The app works fully
   without one.
-- **Reminders:** a notification at the hour of your choice, only on days that have reviews. On an iPhone the
+- **Reminders:** a notification at the time you set on a clock by dragging its hands, only on days that have reviews. On an iPhone the
   app must first be added to the home screen.
 - **Works offline:** after the first visit the whole app is on the device, except the recitations and the
   account. It updates itself when there is a connection.
@@ -116,10 +116,10 @@ cookies are stored only as hashes. `npm run dev` serves the app without the func
 
 ## Reminders
 
-They use the same setup as accounts, but no sign-in. `vercel.json` starts `/api/remind` every hour; on the
-free plan it can be up to 15 minutes late. The key pair that signs the notifications is made on first use
+They use the same setup as accounts, but no sign-in. `vercel.json` starts `/api/remind` every 15 minutes, the
+most the free plan allows, and each start can be up to 15 minutes late. The key pair that signs the notifications is made on first use
 and stays in the database. The server knows only the device's push address, its language and time zone, the
-hour, and how many reviews fall on each day. It forgets a device after 30 days without a visit.
+time, and how many reviews fall on each day. It forgets a device after 30 days without a visit.
 
 ## Project structure
 

@@ -35,7 +35,8 @@ async function subscribe(key: string): Promise<PushSubscription> {
 }
 
 export interface Reminder {
-  hour: number;
+  /** Minutes since midnight. */
+  time: number;
   lang: Lang;
   days: Record<string, number>;
 }
