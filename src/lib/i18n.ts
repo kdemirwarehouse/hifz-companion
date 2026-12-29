@@ -1,3 +1,4 @@
+import { daysBetween } from './dates.ts';
 import type { Badge } from './progress.ts';
 import type { Surah } from './quran.ts';
 import type { Item, Lang, Range } from './state.ts';
@@ -17,6 +18,7 @@ const tr = {
   goalToday: 'Bugünkü hedef',
   ofSteps: (goal: number) => `/ ${goal} adım`,
   stepsHelp: 'Her yeni ayet, her tekrar ve oyundaki her doğru cevap bir adım sayılır.',
+  goalEdit: 'Hedefi değiştir',
   goalLess: 'Hedefi azalt',
   goalMore: 'Hedefi artır',
   streak: (n: number) => `${n} gün üst üste`,
@@ -43,13 +45,14 @@ const tr = {
   weakRound: 'Bu ayetlerle oyna',
   weakDone: 'Artık sağlam',
   continueTitle: 'Kaldığın yer',
+  seeAll: (n: number) => `Tümünü gör (${n})`,
   nextUp: 'Sıradaki',
 
   journey: 'Yolculuğun',
   ayahsKnown: (n: number) => `${n} ayet ezberinde`,
   toMilestone: (n: number, goal: number) => `${goal} ayete ${n} kaldı`,
   allDone: "Kur'an'ın tamamı ezberinde, maşallah!",
-  mosaicHelp: '114 sure, 114 taş. Ezberledikçe renkleniyorlar.',
+  mosaicHelp: '114 sure, 114 taş. Ezberledikçe renklenir, dokununca adı görünür.',
   badges: 'Rozetler',
   badge: (b: Badge) =>
     ({
@@ -89,6 +92,9 @@ const tr = {
   presetHashr: 'Haşr, son 3 ayet',
 
   listenAll: 'Dinle',
+  pause: 'Duraklat',
+  resume: 'Devam et',
+  sound: 'Ses ayarı',
   stop: 'Durdur',
   reciter: 'Hafız',
   repeatEach: 'Her ayeti tekrarla',
@@ -106,6 +112,9 @@ const tr = {
   ayahKnown: (n: number) => `${n}. ayet ezberimde`,
   knowUpTo: 'Buraya kadarını zaten biliyorum',
   apply: 'İşaretle',
+  options: 'İşlemler',
+  marked: 'İşaretlendi',
+  goToAyah: (n: number) => `Kaldığım yere git: ${n}. ayet`,
   markMemorized: 'Tamamını ezberledim',
   backToLearning: 'Yeniden çalış',
   toTodo: 'Sonraya bırak',
@@ -206,6 +215,7 @@ const en: Strings = {
   goalToday: "Today's goal",
   ofSteps: (goal) => `/ ${plural(goal, 'step')}`,
   stepsHelp: 'Every new ayah, every review and every right answer in the game is one step.',
+  goalEdit: 'Change the goal',
   goalLess: 'Lower the goal',
   goalMore: 'Raise the goal',
   streak: (n) => `${plural(n, 'day')} in a row`,
@@ -232,13 +242,14 @@ const en: Strings = {
   weakRound: 'Play with these ayahs',
   weakDone: 'Solid now',
   continueTitle: 'Where you left off',
+  seeAll: (n) => `See all (${n})`,
   nextUp: 'Next up',
 
   journey: 'Your journey',
   ayahsKnown: (n) => `${plural(n, 'ayah')} memorized`,
   toMilestone: (n, goal) => `${n} to go until ${plural(goal, 'ayah')}`,
   allDone: 'You have memorized the whole Quran, mashallah!',
-  mosaicHelp: '114 surahs, 114 tiles. They fill with colour as you memorize.',
+  mosaicHelp: '114 surahs, 114 tiles. They fill as you memorize. Tap one for its name.',
   badges: 'Badges',
   badge: (b) =>
     ({
@@ -278,6 +289,9 @@ const en: Strings = {
   presetHashr: 'Last 3 of Al-Hashr',
 
   listenAll: 'Listen',
+  pause: 'Pause',
+  resume: 'Resume',
+  sound: 'Sound',
   stop: 'Stop',
   reciter: 'Reciter',
   repeatEach: 'Repeat each ayah',
@@ -295,6 +309,9 @@ const en: Strings = {
   ayahKnown: (n) => `Ayah ${n} memorized`,
   knowUpTo: 'I already know up to ayah',
   apply: 'Mark',
+  options: 'Options',
+  marked: 'Marked',
+  goToAyah: (n) => `Go to where I am: ayah ${n}`,
   markMemorized: 'I memorized all of it',
   backToLearning: 'Study again',
   toTodo: 'Save for later',
@@ -388,3 +405,8 @@ export function rangeLabel(range: Range, total: number, lang: Lang): string {
 }
 
 export const itemTotal = (item: Item) => item.to - item.from + 1;
+
+export function dueLabel(item: Item, today: string, t: Strings): string {
+  const days = daysBetween(today, item.due!);
+  return days <= 0 ? t.dueToday : t.dueIn(days);
+}

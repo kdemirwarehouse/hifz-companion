@@ -1,11 +1,13 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useApp } from '../app-context.tsx';
-import { RECITERS, REPEATS } from '../lib/audio.ts';
+import { RECITERS, REPEATS, SPEEDS } from '../lib/audio.ts';
 import { hiddenWords, HIDE_LEVELS, type HideLevel } from '../lib/hide.ts';
 import { ayahText, basmala, type QuranText } from '../lib/quran.ts';
 import { rangeAyahs, type Range } from '../lib/state.ts';
 import { Icon, WithQuran } from './parts.tsx';
 import { usePlayer } from './usePlayer.ts';
+
+const SLOW = SPEEDS[1];
 
 interface Props {
   range: Range;
@@ -22,6 +24,7 @@ export function Mushaf(props: Props) {
 
 function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }) {
   const { state, dispatch, t } = useApp();
+  const [panel, setPanel] = useState<'sound' | 'hide' | null>(null);
   const player = usePlayer(state.audio);
   const active = useRef<HTMLDivElement>(null);
   const playing = player.current?.ayah;
@@ -34,72 +37,106 @@ function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }
   const opening = range.from === 1 ? basmala(text, range.surah) : null;
   return (
     <>
-      <div className="listen">
+      <div className={playing ? 'listen on' : 'listen'}>
         <button
-          className="btn small"
-          onClick={() => (playing ? player.stop() : player.play(refs(rangeAyahs(range))))}
-        >
-          <Icon name={playing ? 'stop' : 'listen'} /> {playing ? t.stop : t.listenAll}
-        </button>
-        <select
-          aria-label={t.reciter}
-          value={state.audio.reciter}
-          onChange={(e) => {
-            const reciter = RECITERS.find((r) => r.id === e.target.value)?.id;
-            if (reciter) dispatch({ type: 'setAudio', audio: { reciter } });
+          className="btn small grow"
+          onClick={() => {
+            if (!playing) player.play(refs(rangeAyahs(range)));
+            else if (player.paused) player.resume();
+            else player.pause();
           }}
         >
-          {RECITERS.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="listen">
-        <div className="segments repeats" role="group" aria-label={t.repeatEach}>
-          {REPEATS.map((repeat) => (
-            <button
-              key={repeat}
-              aria-label={t.times(repeat)}
-              aria-pressed={state.audio.repeat === repeat}
-              onClick={() => dispatch({ type: 'setAudio', audio: { repeat } })}
-            >
-              {repeat}×
-            </button>
-          ))}
-        </div>
+          <Icon name={playing && !player.paused ? 'pause' : 'listen'} />{' '}
+          {!playing ? t.listenAll : player.paused ? t.resume : t.pause}
+          {playing && state.audio.repeat > 1 && (
+            <small>
+              {player.turn} / {state.audio.repeat}
+            </small>
+          )}
+        </button>
+        {playing && (
+          <button className="chip" aria-label={t.stop} onClick={player.stop}>
+            <Icon name="stop" />
+          </button>
+        )}
         <button
-          className="btn small quiet toggle"
-          aria-pressed={state.audio.speed < 1}
-          onClick={() =>
-            dispatch({ type: 'setAudio', audio: { speed: state.audio.speed < 1 ? 1 : 0.75 } })
-          }
+          className="btn small quiet"
+          aria-expanded={panel === 'sound'}
+          onClick={() => setPanel(panel === 'sound' ? null : 'sound')}
         >
-          {t.slow}
+          {t.sound}
+        </button>
+        <button
+          className="btn small quiet"
+          aria-expanded={panel === 'hide'}
+          onClick={() => setPanel(panel === 'hide' ? null : 'hide')}
+        >
+          {level === 0 ? t.hideWords : `${t.hideWords}: ${t.hideLevels[level]}`}
         </button>
       </div>
+      {panel === 'sound' && (
+        <div className="panel">
+          <select
+            aria-label={t.reciter}
+            value={state.audio.reciter}
+            onChange={(e) => {
+              const reciter = RECITERS.find((r) => r.id === e.target.value)?.id;
+              if (reciter) dispatch({ type: 'setAudio', audio: { reciter } });
+            }}
+          >
+            {RECITERS.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+          <span id="repeat-label">{t.repeatEach}</span>
+          <div className="segments repeats" role="group" aria-labelledby="repeat-label">
+            {REPEATS.map((repeat) => (
+              <button
+                key={repeat}
+                aria-label={t.times(repeat)}
+                aria-pressed={state.audio.repeat === repeat}
+                onClick={() => dispatch({ type: 'setAudio', audio: { repeat } })}
+              >
+                {repeat}×
+              </button>
+            ))}
+          </div>
+          <button
+            className="btn small quiet toggle"
+            aria-pressed={state.audio.speed < 1}
+            onClick={() =>
+              dispatch({ type: 'setAudio', audio: { speed: state.audio.speed < 1 ? 1 : SLOW } })
+            }
+          >
+            {t.slow} ({SLOW.toLocaleString(state.lang)}×)
+          </button>
+        </div>
+      )}
+      {panel === 'hide' && (
+        <div className="panel">
+          <div className="segments repeats" role="group" aria-label={t.hideWords}>
+            {HIDE_LEVELS.map((l) => (
+              <button key={l} aria-pressed={level === l} onClick={() => onLevel(l)}>
+                {t.hideLevels[l]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {player.failed && (
         <p className="warn" role="alert">
           {t.audioError}
         </p>
       )}
-      <div className="hide-row">
-        <span id="hide-label">{t.hideWords}</span>
-        <div className="segments repeats" role="group" aria-labelledby="hide-label">
-          {HIDE_LEVELS.map((l) => (
-            <button key={l} aria-pressed={level === l} onClick={() => onLevel(l)}>
-              {t.hideLevels[l]}
-            </button>
-          ))}
-        </div>
-      </div>
       {level > 0 && <p className="hint">{t.hideHelp}</p>}
       <div className="mushaf" dir="rtl" lang="ar">
         {opening && <p className="basmala">{opening}</p>}
         {rangeAyahs(range).map((n) => (
           <div
             key={n}
+            id={`ayah-${n}`}
             className={playing === n ? 'ayah playing' : 'ayah'}
             ref={playing === n ? active : undefined}
           >

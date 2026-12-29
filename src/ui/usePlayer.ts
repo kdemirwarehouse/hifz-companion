@@ -1,24 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { audioUrl, nextPosition, type AudioPrefs, type PlayPosition } from '../lib/audio.ts';
+import { useApp } from '../app-context.tsx';
+import { audioUrl, nextPosition, RECITERS, type AudioPrefs, type PlayPosition } from '../lib/audio.ts';
+import { surahName } from '../lib/i18n.ts';
 import type { AyahRef } from '../lib/quiz.ts';
+import { getSurah } from '../lib/quran.ts';
 
 export interface Player {
-  /** The ayah being played, or null when silent. */
+  /** The ayah being played or paused, or null when stopped. */
   current: AyahRef | null;
+  /** Which repeat of the current ayah this is, from 1. */
+  turn: number;
+  paused: boolean;
   loading: boolean;
   failed: boolean;
   play: (list: AyahRef[]) => void;
+  pause: () => void;
+  resume: () => void;
   stop: () => void;
 }
 
+/** A lost connection may never raise an error, so waiting this long counts as one. */
+const LOAD_LIMIT_MS = 20_000;
+
 /** Plays a list of ayahs in order. Preference changes apply to what is already playing. */
 export function usePlayer(prefs: AudioPrefs): Player {
+  const { state, t } = useApp();
   // One element for everything: phones only let an element keep playing if a tap started it.
   const audio = useRef<HTMLAudioElement | null>(null);
   const session = useRef<{ list: AyahRef[]; at: PlayPosition } | null>(null);
   const latest = useRef(prefs);
   latest.current = prefs;
   const [current, setCurrent] = useState<AyahRef | null>(null);
+  const [turn, setTurn] = useState(1);
+  const [paused, setPaused] = useState(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -26,42 +40,64 @@ export function usePlayer(prefs: AudioPrefs): Player {
     session.current = null;
     audio.current?.pause();
     setCurrent(null);
+    setPaused(false);
     setLoading(false);
   }, []);
 
-  const start = useCallback(() => {
-    const element = audio.current;
-    if (!element || !session.current) return;
-    const { list, at } = session.current;
-    const ref = list[at.index]!;
-    const { reciter, speed } = latest.current;
-    const url = audioUrl(reciter, ref);
-    if (element.src === url) {
-      element.currentTime = 0;
-    } else {
-      element.src = url;
-      setLoading(true);
-    }
-    // Loading a new source resets playbackRate to the default rate.
-    element.defaultPlaybackRate = speed;
-    element.playbackRate = speed;
-    setCurrent(ref);
-    element.play().catch((error: DOMException) => {
-      // AbortError only means another ayah was started or playback was stopped first.
-      if (error.name === 'AbortError' || !session.current) return;
-      stop();
-      setFailed(true);
-    });
-    // Fetch the next ayah early so there is no gap between ayahs.
-    const following = list[at.index + 1];
-    if (following && at.turn === 1) new Audio(audioUrl(reciter, following)).preload = 'auto';
+  const fail = useCallback(() => {
+    if (!session.current) return;
+    stop();
+    setFailed(true);
   }, [stop]);
+
+  /** Plays the current ayah: from its beginning, or from where it was paused. */
+  const start = useCallback(
+    (fromPause = false) => {
+      const element = audio.current;
+      if (!element || !session.current) return;
+      const { list, at } = session.current;
+      const ref = list[at.index]!;
+      const { reciter, speed } = latest.current;
+      const url = audioUrl(reciter, ref);
+      // A source that failed has to be loaded again, or it would keep failing.
+      if (element.src === url && !element.error) {
+        if (!fromPause) element.currentTime = 0;
+      } else {
+        element.src = url;
+        setLoading(true);
+      }
+      // Loading a new source resets playbackRate to the default rate.
+      element.defaultPlaybackRate = speed;
+      element.playbackRate = speed;
+      setCurrent(ref);
+      setTurn(at.turn);
+      setPaused(false);
+      element.play().catch((error: DOMException) => {
+        // AbortError only means another ayah was started or playback was stopped first.
+        if (error.name !== 'AbortError') fail();
+      });
+      // Fetch the next ayah early so there is no gap between ayahs.
+      const following = list[at.index + 1];
+      if (following && at.turn === 1) new Audio(audioUrl(reciter, following)).preload = 'auto';
+    },
+    [fail],
+  );
+
+  const pause = useCallback(() => audio.current?.pause(), []);
+  const resume = useCallback(() => start(true), [start]);
 
   useEffect(() => {
     const element = new Audio();
     audio.current = element;
     element.onplaying = () => setLoading(false);
     element.onwaiting = () => setLoading(true);
+    element.onerror = fail;
+    // Also reached when a call or unplugged headphones pause it. Ending an ayah is not a pause.
+    element.onpause = () => {
+      if (!session.current || element.ended) return;
+      setPaused(true);
+      setLoading(false);
+    };
     element.onended = () => {
       if (!session.current) return;
       const { list, at } = session.current;
@@ -73,18 +109,56 @@ export function usePlayer(prefs: AudioPrefs): Player {
     return () => {
       session.current = null;
       element.onended = element.onplaying = element.onwaiting = null;
+      element.onerror = element.onpause = null;
       element.pause();
       audio.current = null;
     };
-  }, [start, stop]);
+  }, [start, stop, fail]);
 
   useEffect(() => {
-    if (session.current) start();
+    if (!loading) return;
+    const timer = setTimeout(fail, LOAD_LIMIT_MS);
+    return () => clearTimeout(timer);
+  }, [loading, current, fail]);
+
+  useEffect(() => {
+    // While paused, the new reciter is picked up on resume.
+    if (session.current && !audio.current?.paused) start();
   }, [prefs.reciter, start]);
 
   useEffect(() => {
     if (audio.current) audio.current.playbackRate = prefs.speed;
   }, [prefs.speed]);
+
+  const playing = current !== null;
+  const title = current
+    ? `${surahName(getSurah(current.surah), state.lang)}, ${t.ayahNo(current.ayah)}`
+    : '';
+  const reciterName = RECITERS.find((r) => r.id === prefs.reciter)!.name;
+
+  // The controls on the lock screen.
+  useEffect(() => {
+    if (!playing || !('mediaSession' in navigator)) return;
+    const media = navigator.mediaSession;
+    media.setActionHandler('play', resume);
+    media.setActionHandler('pause', pause);
+    media.setActionHandler('stop', stop);
+    return () => {
+      media.metadata = null;
+      media.playbackState = 'none';
+      for (const action of ['play', 'pause', 'stop'] as const) media.setActionHandler(action, null);
+    };
+  }, [playing, resume, pause, stop]);
+  useEffect(() => {
+    if (!title || !('mediaSession' in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title,
+      artist: reciterName,
+      album: t.appName,
+      artwork: [{ src: './icon-180.png', sizes: '180x180', type: 'image/png' }],
+    });
+    navigator.mediaSession.playbackState = paused ? 'paused' : 'playing';
+  }, [title, reciterName, paused, t]);
 
   const play = useCallback(
     (list: AyahRef[]) => {
@@ -96,5 +170,5 @@ export function usePlayer(prefs: AudioPrefs): Player {
     [start],
   );
 
-  return { current, loading, failed, play, stop };
+  return { current, turn, paused, loading, failed, play, pause, resume, stop };
 }

@@ -1,22 +1,21 @@
 import { useState } from 'react';
 import { useApp } from '../app-context.tsx';
-import { daysBetween } from '../lib/dates.ts';
-import type { Item, Status } from '../lib/state.ts';
+import { dueLabel } from '../lib/i18n.ts';
+import type { Status } from '../lib/state.ts';
 import { Icon, ItemProgress, ItemTitle } from '../ui/parts.tsx';
 
 const ORDER: Status[] = ['memorized', 'learning', 'todo'];
 let lastTab: Status = 'memorized';
+/** The list to show when the page opens next. */
+export const showList = (status: Status) => {
+  lastTab = status;
+};
 
 export function ListsPage() {
   const { state, dispatch, t, today } = useApp();
   const [tab, setTab] = useState<Status>(lastTab);
   const items = state.items.filter((i) => i.status === tab);
   const empty = { memorized: t.emptyMemorized, learning: t.emptyLearning, todo: t.emptyTodo }[tab];
-
-  const dueLabel = (item: Item) => {
-    const days = daysBetween(today, item.due!);
-    return days <= 0 ? t.dueToday : t.dueIn(days);
-  };
 
   return (
     <>
@@ -32,7 +31,7 @@ export function ListsPage() {
             key={status}
             aria-pressed={tab === status}
             onClick={() => {
-              lastTab = status;
+              showList(status);
               setTab(status);
             }}
           >
@@ -52,7 +51,7 @@ export function ListsPage() {
               <a className="card" href={`#/item/${item.id}`}>
                 <ItemTitle item={item} />
                 {item.status === 'memorized' ? (
-                  <small className="due">{dueLabel(item)}</small>
+                  <small className="due">{dueLabel(item, today, t)}</small>
                 ) : item.status === 'learning' || item.known.length > 0 ? (
                   <ItemProgress item={item} />
                 ) : null}
