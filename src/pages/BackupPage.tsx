@@ -17,7 +17,7 @@ function download(name: string, content: string) {
 }
 
 export function BackupPage() {
-  const { state, dispatch, t, today } = useApp();
+  const { state, dispatch, account, t, today } = useApp();
   const [backup, setBackup] = useState<Backup | null>(null);
   const [result, setResult] = useState<'saved' | 'restored' | 'invalid' | null>(null);
 
@@ -39,7 +39,7 @@ export function BackupPage() {
         </a>
         <h1>{t.backupTitle}</h1>
       </div>
-      <p>{t.backupHelp}</p>
+      <p>{account.status === 'in' ? t.backupHelpAccount : t.backupHelp}</p>
 
       <section>
         <h2>{t.backupSave}</h2>

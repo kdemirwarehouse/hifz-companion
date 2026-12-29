@@ -796,6 +796,39 @@ main:has(.grades) + .undo {
   text-underline-offset: 0.2em;
 }
 
+.account-call {
+  background: var(--teal-wash);
+}
+.account-call > div {
+  flex: 1 1 11rem;
+}
+.account-call .btn.quiet {
+  border-color: currentColor;
+}
+.chip.signed-in {
+  border-color: var(--teal);
+  background: var(--teal-wash);
+  color: var(--teal);
+}
+.email {
+  overflow-wrap: anywhere;
+}
+.field {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.field input {
+  font-size: 1rem;
+  font-weight: 500;
+}
+.field .code {
+  font-size: 1.6rem;
+  letter-spacing: 0.35em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Quran text */
 .quran,
 .mushaf p {

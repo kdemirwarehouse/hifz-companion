@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useApp } from './app-context.tsx';
 import { surahName } from './lib/i18n.ts';
 import { getSurah } from './lib/quran.ts';
+import { AccountPage } from './pages/AccountPage.tsx';
 import { AddPage } from './pages/AddPage.tsx';
 import { BackupPage } from './pages/BackupPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
@@ -27,6 +28,8 @@ function Page({ route }: { route: Route }) {
       return <PlayPage key={route.source} startWithWeak={route.source === 'weak'} />;
     case 'backup':
       return <BackupPage />;
+    case 'account':
+      return <AccountPage />;
     case 'weak':
       return <WeakPage />;
     case 'item':
@@ -36,13 +39,13 @@ function Page({ route }: { route: Route }) {
 
 /** The pages each tab stands for. */
 const TAB_PAGES: Record<'home' | 'lists' | 'play', Route['page'][]> = {
-  home: ['home', 'review', 'weak'],
+  home: ['home', 'review', 'weak', 'account'],
   lists: ['lists', 'item', 'add', 'backup'],
   play: ['play'],
 };
 
 export function App() {
-  const { state, dispatch, t, saveFailed, undo } = useApp();
+  const { state, dispatch, t, saveFailed, undo, account } = useApp();
   const route = useRoute();
   const path = route.page === 'item' ? `item/${route.id}` : route.page;
   const dark = state.theme === 'dark';
@@ -57,6 +60,7 @@ export function App() {
     play: t.playTitle,
     backup: t.backupTitle,
     weak: t.weakTitle,
+    account: t.account,
     item: surah ? surahName(getSurah(surah), state.lang) : '',
   }[route.page];
   useEffect(() => {
@@ -91,6 +95,15 @@ export function App() {
         <a className="brand" href="#/">
           {t.appName}
         </a>
+        {account.status !== 'closed' && (
+          <a
+            className={account.status === 'in' ? 'chip signed-in' : 'chip'}
+            href="#/account"
+            aria-label={t.account}
+          >
+            <Icon name="person" />
+          </a>
+        )}
         <button
           className="chip lang"
           aria-label={t.switchLang}
