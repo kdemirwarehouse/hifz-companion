@@ -23,7 +23,7 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
   too.
 - **Gradual hiding:** hide some, half or all of the words, and tap a word's place to reveal it.
 - **Spaced review:** memorized entries come back for review. Recite, reveal the text to check, then grade
-  yourself; a mistaken grade can be undone. *Easy* doubles the wait (up to 60 days),
+  yourself; a mistaken grade can be undone. *Easy* doubles the wait (up to 30 days),
   *Hard* halves it and *Forgot* brings the entry back tomorrow.
 - **Weak ayahs:** misses in the game and ayahs flagged in a review gather on one page, with a game round
   of their own. Right answers clear them.

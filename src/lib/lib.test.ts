@@ -137,7 +137,7 @@ describe('lists', () => {
 
 describe('reviews', () => {
   it('spaces easy ones out and brings hard ones back sooner', () => {
-    expect([1, 2, 4, 40].map((n) => nextInterval(n, 'easy'))).toEqual([2, 4, 8, 60]);
+    expect([1, 2, 4, 40].map((n) => nextInterval(n, 'easy'))).toEqual([2, 4, 8, 30]);
     expect(nextInterval(8, 'hard')).toBe(4);
     expect(nextInterval(30, 'forgot')).toBe(1);
   });
