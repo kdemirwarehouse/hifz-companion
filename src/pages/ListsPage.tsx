@@ -79,6 +79,9 @@ export function ListsPage() {
           ))}
         </ul>
       )}
+      <a className="btn plain backup-link" href="#/backup">
+        {t.backupTitle}
+      </a>
     </>
   );
 }

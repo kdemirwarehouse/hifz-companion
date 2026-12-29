@@ -111,6 +111,22 @@ const tr = {
   notFound: 'Bu kayıt artık listende değil.',
   completed: (name: string) => `${name} tamamlandı, maşallah! 🎉`,
 
+  backupTitle: 'Yedekleme',
+  backupHelp:
+    'Listelerin yalnızca bu cihazda durur. Ara sıra yedek al, dosyayı Drive gibi güvenli bir yerde sakla.',
+  backupSave: 'Yedek al',
+  backupSummary: (items: number, ayahs: number) => `${items} kayıt, ezberinde ${ayahs} ayet`,
+  backupDownload: 'Yedeği indir',
+  backupSaved: 'Yedek dosyası indirilenlerine gönderildi.',
+  backupRestore: 'Yedeği geri yükle',
+  backupChoose: 'Yedek dosyası seç',
+  backupFound: (date: string) => `${date} tarihli yedek`,
+  backupReplace: (items: number) =>
+    items === 0 ? 'Bu yedek yüklensin mi?' : `Şu anki ${items} kaydın silinecek, yerine bu yedek gelecek.`,
+  backupConfirm: 'Geri yükle',
+  backupInvalid: 'Bu dosya bir Ezber Yoldaşı yedeği değil. Hiçbir şey değişmedi.',
+  backupRestored: 'Listelerin geri geldi! 🎉',
+
   recite: 'Ezberinden oku. Bitince metni açıp kontrol et.',
   flagHelp: 'Zorlandığın ayetin numarasına dokun, zayıf ayetlerine eklensin.',
   ayahWeak: (n: number) => `${n}. ayette zorlandım`,
@@ -268,6 +284,22 @@ const en: Strings = {
   cancel: 'Cancel',
   notFound: 'This entry is no longer in your lists.',
   completed: (name) => `${name} complete, mashallah! 🎉`,
+
+  backupTitle: 'Backup',
+  backupHelp:
+    'Your lists live only on this device. Back them up now and then, and keep the file somewhere safe such as Drive.',
+  backupSave: 'Make a backup',
+  backupSummary: (items, ayahs) => `${items} in your lists, ${plural(ayahs, 'ayah')} memorized`,
+  backupDownload: 'Download backup',
+  backupSaved: 'The backup file was sent to your downloads.',
+  backupRestore: 'Restore a backup',
+  backupChoose: 'Choose a backup file',
+  backupFound: (date) => `Backup from ${date}`,
+  backupReplace: (items) =>
+    items === 0 ? 'Load this backup?' : `This replaces what is in your lists now (${items}).`,
+  backupConfirm: 'Restore',
+  backupInvalid: 'This file is not a Hifz Companion backup. Nothing was changed.',
+  backupRestored: 'Your lists are back! 🎉',
 
   recite: 'Recite from memory, then reveal the text to check.',
   flagHelp: 'Tap the number of an ayah you struggled with to add it to your weak ayahs.',

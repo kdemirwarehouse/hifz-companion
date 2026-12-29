@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useApp } from './app-context.tsx';
 import { AddPage } from './pages/AddPage.tsx';
+import { BackupPage } from './pages/BackupPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { ItemPage } from './pages/ItemPage.tsx';
 import { ListsPage } from './pages/ListsPage.tsx';
@@ -22,6 +23,8 @@ function Page({ route }: { route: Route }) {
       return <ReviewPage />;
     case 'play':
       return <PlayPage key={route.source} startWithWeak={route.source === 'weak'} />;
+    case 'backup':
+      return <BackupPage />;
     case 'weak':
       return <WeakPage />;
     case 'item':
@@ -41,7 +44,7 @@ export function App() {
   }, [path]);
 
   const tab = (page: 'home' | 'lists' | 'play') => {
-    const active = route.page === page || (page === 'lists' && ['item', 'add'].includes(route.page));
+    const active = route.page === page || (page === 'lists' && ['item', 'add', 'backup'].includes(route.page));
     return (
       <a href={`#/${page === 'home' ? '' : page}`} aria-current={active ? 'page' : undefined}>
         <Icon name={page} />

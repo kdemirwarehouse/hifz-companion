@@ -499,6 +499,32 @@ select {
   font-size: 1.7rem;
 }
 
+.btn.backup-link {
+  color: var(--teal);
+}
+.file {
+  position: relative;
+}
+.file input {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file:focus-within {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.restore {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
 /* Add */
 .presets {
   display: flex;

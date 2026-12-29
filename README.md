@@ -14,13 +14,19 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
 - **Three lists:** Memorized, Learning and To memorize. Add a whole surah, a single ayah or any range.
   Shortcuts cover common picks such as the short prayer surahs and Ayat al-Kursi.
 - **Ayah-by-ayah progress:** tap an ayah's number once you know it. When the last one is marked, the
-  entry moves to Memorized. The text can be blurred to test yourself.
+  entry moves to Memorized.
+- **Listening:** play one ayah or the whole range, repeat each ayah 1, 3, 5 or 10 times, slow it down
+  and choose between three reciters.
+- **Gradual hiding:** hide some, half or all of the words, and tap a word's place to reveal it.
 - **Spaced review:** memorized entries come back for review. *Easy* doubles the wait (up to 60 days),
   *Hard* halves it and *Forgot* brings the entry back tomorrow.
+- **Weak ayahs:** misses in the game and ayahs flagged in a review gather on one page, with a game round
+  of their own. Right answers clear them.
 - **Motivation:** a daily goal, a streak, milestones, badges and a 114-tile mosaic that fills with
   colour as surahs are memorized.
 - **Complete the ayah:** rounds of 10 multiple-choice questions: the missing word, the ending, or the
   next ayah. A wrong answer on a memorized entry brings its review forward to today.
+- **Backup:** save the lists and progress to a file and restore them on any device.
 - **Turkish and English** interface, **light and dark** themes. Ayahs are shown in Arabic only.
 
 ## Getting started
@@ -45,7 +51,8 @@ phone and use "Add to Home Screen" to launch it like an app.
 ## Where your data lives
 
 Lists and progress are stored only in the browser (`localStorage`) of the device you use. There is no
-account, sync or backup yet, so clearing the browser's site data erases them. On iPhone, add the app to
+account or sync, so clearing the browser's site data erases them. Make a backup from **My lists →
+Backup** now and then. On iPhone, add the app to
 the Home Screen: Safari can clear the data of sites left unused for a while.
 
 There is no offline mode yet either; opening the app needs a connection.
@@ -69,5 +76,13 @@ The Arabic text is the **Tanzil** Uthmani text, included verbatim (CC BY 3.0,
 checksum. This edition has no pause (waqf) marks. See [SOURCES.md](src/data/SOURCES.md) for origin and
 verification.
 
-Fonts: [Amiri Quran](https://github.com/aliftype/amiri) and
+## Recitations
+
+Audio is streamed from the [Islamic Network](https://alquran.cloud) CDN and is not copied into this
+project. Its [terms](https://alquran.cloud/terms-and-conditions) allow streaming for personal and
+educational use; the copyright stays with the reciters.
+
+## Fonts
+
+[Amiri Quran](https://github.com/aliftype/amiri) and
 [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License.
