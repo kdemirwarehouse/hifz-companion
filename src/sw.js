@@ -14,6 +14,9 @@ const PATIENCE_MS = 3000;
 const worker = /** @type {any} */ (self);
 
 worker.addEventListener('install', (/** @type {any} */ event) => {
+  // Past this file altogether where browsers can do that: the save made while the app closes would
+  // otherwise be lost with the page.
+  event.addRoutes?.({ condition: { urlPattern: '/api/*' }, source: 'network' });
   event.waitUntil(
     caches.open(CACHE).then((cache) =>
       Promise.all(
