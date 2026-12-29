@@ -630,6 +630,7 @@ select {
   color: var(--on-teal);
 }
 .celebrate {
+  scroll-margin: 6rem;
   padding: 1rem;
   border-radius: 1rem;
   background: var(--gold-wash);

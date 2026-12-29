@@ -6,13 +6,20 @@ import { rangeAyahs, type Status } from '../lib/state.ts';
 import { go } from '../router.ts';
 import { Icon, ItemProgress, WithQuran } from '../ui/parts.tsx';
 
+/** The last ayah can be marked anywhere in a long surah, so bring the message into view. */
+const scrollToMessage = (element: HTMLElement | null) => {
+  element?.scrollIntoView({ block: 'nearest' });
+};
+
 export function ItemPage({ id }: { id: string }) {
   const { state, dispatch, t, today } = useApp();
   const item = state.items.find((i) => i.id === id);
   const [hidden, setHidden] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [upTo, setUpTo] = useState('');
-  const [openedAs] = useState(item?.status);
+  // Celebrate only what is completed on this visit, not entries opened already memorized.
+  const [wasUnfinished, setWasUnfinished] = useState(false);
+  if (item && item.status !== 'memorized' && !wasUnfinished) setWasUnfinished(true);
 
   if (!item) {
     return (
@@ -48,15 +55,7 @@ export function ItemPage({ id }: { id: string }) {
         </span>
       </div>
 
-      {item.status === 'memorized' ? (
-        openedAs !== 'memorized' && (
-          <p className="celebrate" role="status">
-            {t.completed(isWhole ? name : `${name}, ${range}`)}
-          </p>
-        )
-      ) : (
-        <ItemProgress item={item} />
-      )}
+      {item.status !== 'memorized' && <ItemProgress item={item} />}
 
       <div className="row">
         <p className="hint grow">{t.tapAyah}</p>
@@ -118,6 +117,11 @@ export function ItemPage({ id }: { id: string }) {
       )}
 
       <div className="stack">
+        {item.status === 'memorized' && wasUnfinished && (
+          <p className="celebrate" role="status" ref={scrollToMessage}>
+            {t.completed(isWhole ? name : `${name}, ${range}`)}
+          </p>
+        )}
         {item.status === 'todo' && (
           <button className="btn" onClick={() => setStatus('learning')}>
             {t.start}

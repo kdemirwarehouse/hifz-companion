@@ -90,7 +90,7 @@ const tr = {
   removeSure: 'Çıkar, ilerlemesi silinsin',
   cancel: 'Vazgeç',
   notFound: 'Bu kayıt artık listende değil.',
-  completed: (name: string) => `${name} tamamlandı, maşallah!`,
+  completed: (name: string) => `${name} tamamlandı, maşallah! 🎉`,
 
   recite: 'Önce ezberinden oku, sonra metne bakıp kontrol et.',
   howWas: 'Nasıldı?',
@@ -226,7 +226,7 @@ const en: Strings = {
   removeSure: 'Remove and delete its progress',
   cancel: 'Cancel',
   notFound: 'This entry is no longer in your lists.',
-  completed: (name) => `${name} complete, mashallah!`,
+  completed: (name) => `${name} complete, mashallah! 🎉`,
 
   recite: 'Recite from memory first, then check against the text.',
   howWas: 'How did it go?',
