@@ -497,9 +497,26 @@ main > .hero {
   border-top: 1px solid var(--line);
   font-size: 0.85rem;
 }
-.daily a {
-  /* A larger touch area that leaves the line height alone. */
+.sources {
+  margin-top: 1rem;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+.sources summary {
   padding-block: 0.8rem;
+  text-align: center;
+  cursor: pointer;
+}
+.sources ul {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sources a {
+  /* A larger touch area that leaves the line height alone. */
+  padding-block: 0.5rem;
   color: var(--teal);
 }
 .total {
