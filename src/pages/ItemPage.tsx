@@ -35,8 +35,12 @@ export function ItemPage({ id }: { id: string }) {
   const name = surahName(surah, state.lang);
   const range = rangeLabel(item, surah.ayahs, state.lang);
   const isWhole = item.from === 1 && item.to === surah.ayahs;
-  const setStatus = (status: Status) => dispatch({ type: 'setStatus', id, status, today });
-  const nextAyah = item.known.length > 0 ? rangeAyahs(item).find((n) => !item.known.includes(n)) : undefined;
+  const setStatus = (status: Status) => {
+    dispatch({ type: 'setStatus', id, status, today });
+    setShowOptions(false);
+  };
+  const nextAyah =
+    item.known.length > 0 ? rangeAyahs(item).find((n) => !item.known.includes(n)) : undefined;
   const weak = item.known.filter((n) => `${item.surah}:${n}` in state.weak).length;
   const limit = Number(upTo);
   const limitOk = Number.isInteger(limit) && limit >= item.from && limit <= item.to;
@@ -91,6 +95,7 @@ export function ItemPage({ id }: { id: string }) {
                 if (!limitOk) return;
                 perform({ type: 'knowUpTo', id, ayah: limit, today }, t.marked);
                 setUpTo('');
+                setShowOptions(false);
               }}
             >
               <label>
@@ -122,9 +127,10 @@ export function ItemPage({ id }: { id: string }) {
           ) : (
             <button
               className="btn quiet"
-              onClick={() =>
-                perform({ type: 'setStatus', id, status: 'memorized', today }, t.marked)
-              }
+              onClick={() => {
+                perform({ type: 'setStatus', id, status: 'memorized', today }, t.marked);
+                setShowOptions(false);
+              }}
             >
               {t.markMemorized}
             </button>

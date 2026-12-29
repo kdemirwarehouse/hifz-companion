@@ -932,6 +932,7 @@ main:has(.grades) + .undo {
 }
 .listen small {
   color: inherit;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .btn[aria-expanded='true'] {
