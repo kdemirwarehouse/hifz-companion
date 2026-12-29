@@ -18,6 +18,9 @@ addEventListener('hashchange', (e) => {
 /** Where a study page's back button leads: today if it was opened from there, else the lists. */
 export const cameFromHome = () => previous !== null && parse(previous).page === 'home';
 
+/** Leaves a page for the one before it, or for today if the app was opened on it. */
+export const goBack = () => (previous === null ? location.replace('#/') : history.back());
+
 function parse(hash: string): Route {
   const [page, id] = hash.replace(/^#\/?/, '').split('/');
   if (page === 'item' && id) return { page, id };
