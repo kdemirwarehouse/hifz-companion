@@ -1406,6 +1406,10 @@ main:has(.grades) + .undo {
   align-content: center;
   gap: 1.1rem;
   animation: tour-in 0.35s ease-out;
+  /* Holding a finger down pauses, so it must not select text. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .tour-step h1 {
   font-size: 1.7rem;
