@@ -84,5 +84,6 @@ educational use; the copyright stays with the reciters.
 
 ## Fonts
 
-[Scheherazade New](https://github.com/silnrsi/font-scheherazade) and
+[Scheherazade New](https://github.com/silnrsi/font-scheherazade) 4.500, set to place every kasra under
+its letter, and
 [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License.

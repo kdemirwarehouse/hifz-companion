@@ -1,3 +1,10 @@
+/* The original file from SIL: the npm builds leave out its character variants. */
+@font-face {
+  font-family: 'Scheherazade New';
+  font-display: swap;
+  src: url('./fonts/ScheherazadeNew-Regular.woff2') format('woff2');
+}
+
 :root {
   --bg: #eef3f2;
   --surface: #ffffff;
@@ -490,6 +497,8 @@ select {
 }
 .ar-name {
   font-family: 'Scheherazade New', serif;
+  /* Kasra goes under the letter, also with a shadda, as in Turkish mushafs. */
+  font-feature-settings: 'cv62' 1;
   font-size: 1.55rem;
   line-height: 1.6;
   font-weight: 400;
@@ -619,6 +628,8 @@ select {
 .quran,
 .mushaf p {
   font-family: 'Scheherazade New', serif;
+  /* Kasra goes under the letter, also with a shadda, as in Turkish mushafs. */
+  font-feature-settings: 'cv62' 1;
   font-size: 1.9rem;
   line-height: 2;
   font-weight: 400;
