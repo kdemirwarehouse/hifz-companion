@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 /** Hash routes, so the phone's back button works without any server setup. */
 export type Route =
-  | { page: 'home' | 'lists' | 'add' | 'review' | 'weak' | 'backup' | 'account' }
+  | { page: 'home' | 'lists' | 'add' | 'review' | 'weak' | 'backup' | 'account' | 'tour' }
   | { page: 'play'; source: string | undefined }
   | { page: 'item'; id: string };
 
@@ -27,7 +27,8 @@ function parse(hash: string): Route {
     page === 'review' ||
     page === 'weak' ||
     page === 'backup' ||
-    page === 'account'
+    page === 'account' ||
+    page === 'tour'
   ) {
     return { page };
   }
