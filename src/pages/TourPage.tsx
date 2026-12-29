@@ -111,31 +111,32 @@ export function TourPage({ waiting }: { waiting: boolean }) {
         </button>
       </div>
       <div
-        className="tour-step"
-        key={index}
+        className="tour-touch"
         onPointerDown={press}
         onPointerUp={release}
         onPointerCancel={() => setHeld(false)}
         onPointerLeave={() => setHeld(false)}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <h1 ref={heading} tabIndex={-1}>
-          {step.title}
-        </h1>
-        {step.text && <p>{step.text}</p>}
-        {step.scene && (
-          <div className="tour-scene" aria-hidden="true">
-            {step.scene}
-          </div>
-        )}
-        <ul>
-          {step.keys.map(([key, does], i) => (
-            <li key={i}>
-              <span className="tour-key">{key}</span>
-              <span>{does}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="tour-step" key={index}>
+          <h1 ref={heading} tabIndex={-1}>
+            {step.title}
+          </h1>
+          {step.text && <p>{step.text}</p>}
+          {step.scene && (
+            <div className="tour-scene" aria-hidden="true">
+              {step.scene}
+            </div>
+          )}
+          <ul>
+            {step.keys.map(([key, does], i) => (
+              <li key={i}>
+                <span className="tour-key">{key}</span>
+                <span>{does}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
       <button className="btn wide" onClick={next}>
         {last ? t.tourDone : t.tourSkip}
