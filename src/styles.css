@@ -96,6 +96,41 @@ button {
   cursor: pointer;
   touch-action: manipulation;
 }
+/* A soft press of our own instead of the box that phones draw over what is tapped. */
+a,
+button,
+label,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+.choice {
+  transition:
+    scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1),
+    filter 0.25s;
+}
+button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+a:active,
+button:where(:not(:disabled)):active,
+.choice:active {
+  scale: 0.97;
+  filter: brightness(0.94);
+  transition-duration: 0.06s;
+}
+.chip:not(:disabled):active,
+.tabs a:active,
+.ayah-mark:active,
+.ayah-play:active,
+.player-button:not(:disabled):active {
+  scale: 0.88;
+}
+:root[data-theme='dark'] :is(a, button:not(:disabled), .choice):active {
+  filter: brightness(1.18);
+}
 [tabindex='-1']:focus-visible {
   outline: none;
 }
@@ -1004,6 +1039,10 @@ main:has(.grades) + .undo {
   border: 0;
   border-radius: 50%;
   background: none;
+}
+.player-button:not(:disabled, .main):active {
+  background: var(--teal-wash);
+  color: var(--teal);
 }
 .player-button:disabled {
   opacity: 0.35;
