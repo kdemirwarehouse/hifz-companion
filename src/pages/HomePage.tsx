@@ -11,7 +11,7 @@ import { Bar, Icon, ItemProgress, ItemTitle, Star } from '../ui/parts.tsx';
 const SHOWN = 3;
 
 export function HomePage() {
-  const { state, dispatch, t, today } = useApp();
+  const { state, dispatch, account, t, today } = useApp();
   const [editing, setEditing] = useState(false);
   const progress = getProgress(state, today);
   const { dailyGoal: goal } = state;
@@ -77,6 +77,18 @@ export function HomePage() {
           </div>
           <p className="hint">{t.stepsHelp}</p>
         </div>
+      )}
+
+      {(account.status === 'out' || account.status === 'expired') && (
+        <section className="review-call account-call">
+          <div>
+            <h2>{account.status === 'expired' ? t.sessionEndedTitle : t.keepLists}</h2>
+            <p>{t.keepListsText}</p>
+          </div>
+          <a className="btn quiet" href="#/account">
+            {t.signIn}
+          </a>
+        </section>
       )}
 
       {state.items.length === 0 ? (

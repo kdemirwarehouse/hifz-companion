@@ -12,6 +12,7 @@ import {
 import { dayKey } from './lib/dates.ts';
 import { STRINGS, type Strings } from './lib/i18n.ts';
 import { loadQuran, type QuranText } from './lib/quran.ts';
+import { useAccount, type Account } from './useAccount.ts';
 import { initialState, parseState, reduce, type Action, type State } from './lib/state.ts';
 
 const STORAGE_KEY = 'hifz-companion';
@@ -22,6 +23,7 @@ interface AppContext {
   t: Strings;
   today: string;
   saveFailed: boolean;
+  account: Account;
   /** Like dispatch, but offers a way back for a few seconds. */
   perform: (action: Action, message: string) => void;
   /** What can be undone now, if anything. */
@@ -80,6 +82,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [saveFailed, setSaveFailed] = useState(false);
   const [last, setLast] = useState<{ message: string; before: State; after: State } | null>(null);
   const timer = useRef(0);
+  const account = useAccount(state, dispatch);
   const today = useToday();
   const t = STRINGS[state.lang];
 
@@ -119,7 +122,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       : null;
 
   return (
-    <Context.Provider value={{ state, dispatch, t, today, saveFailed, perform, undo }}>
+    <Context.Provider value={{ state, dispatch, t, today, saveFailed, account, perform, undo }}>
       {children}
     </Context.Provider>
   );

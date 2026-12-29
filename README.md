@@ -29,6 +29,8 @@ comes next. In Turkish the app is called **Ezber Yoldaşı**.
   colour as surahs are memorized. Tap a tile to see the surah's name and progress.
 - **Complete the ayah:** rounds of 10 multiple-choice questions: the missing word, the ending, or the
   next ayah. A wrong answer on a memorized entry brings its review forward to today.
+- **Account (optional):** sign in with a 6-digit code sent by email, without a password, and the lists
+  are saved to the account and shared between devices. The app works fully without one.
 - **Backup:** save the lists and progress to a file and restore them on any device.
 - **Ayah and hadith of the day:** a new one every day, in Arabic with the Turkish or English translation
   of the chosen language. They are part of the app, so they need no connection of their own.
@@ -55,19 +57,35 @@ phone and use "Add to Home Screen" to launch it like an app.
 
 ## Where your data lives
 
-Lists and progress are stored only in the browser (`localStorage`) of the device you use. There is no
-account or sync, so clearing the browser's site data erases them. Make a backup from **My lists →
-Backup** now and then. On iPhone, add the app to
+Lists and progress are stored in the browser (`localStorage`) of the device you use. When you are signed
+in, a copy is also kept in your account, and changes made on two devices are brought together rather
+than overwritten. Without an account, clearing the browser's site data erases the lists, so make a
+backup from **My lists → Backup** now and then. On iPhone, add the app to
 the Home Screen: Safari can clear the data of sites left unused for a while.
 
 There is no offline mode yet either; opening the app needs a connection.
 
+## Setting up accounts
+
+Until these are in place, the app hides everything about accounts. In the Vercel project:
+
+1. **Storage → Create Database → Upstash for Redis** (free plan), connected to this project. This adds
+   `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. **Settings → Environment Variables:** add `GMAIL_USER`, the Gmail address that sends the codes, and
+   `GMAIL_APP_PASSWORD`, an [app password](https://myaccount.google.com/apppasswords) of that account.
+3. Redeploy.
+
+Never put these values in the repository. Codes last 10 minutes and allow 5 guesses. Codes and session
+cookies are stored only as hashes. `npm run dev` serves the app without the functions in `api/`.
+
 ## Project structure
 
 ```
+api/         Entry point of the server functions
+server/      Sign-in codes, sessions and saved lists (with tests)
 src/
   data/      Quran text, surah names and their sources
-  lib/       Logic without UI: lists, reviews, progress, quiz, translations (with tests)
+  lib/       Logic without UI: lists, reviews, progress, quiz, merging, translations (with tests)
   pages/     One file per screen
   ui/        Shared components
 ```
