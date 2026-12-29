@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { createReminders, readReminder } from './reminders.js';
 
 /**
  * Accounts without passwords: a code sent by email opens a session, and the session gives access to
@@ -22,6 +23,7 @@ const SESSION_LIFE = 365 * DAY;
 const MAX_TRIES = 5;
 /** Codes per address and visitor, and in all: the mailbox that sends them has a daily limit too. */
 const LIMITS = { address: 10, visitor: 20, all: 200 };
+const REMINDER_LIMIT = 500;
 const MAX_BODY = 1_000_000;
 const COOKIE = '__Host-session';
 
@@ -56,7 +58,8 @@ const cookie = (/** @type {string} */ value, /** @type {number} */ age) => ({
   'Set-Cookie': `${COOKIE}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`,
 });
 
-/** @param {{ redis: Redis, sendCode: SendCode } | null} services null until both are set up */
+/** @param {{ redis: Redis, sendCode: SendCode, push: import('./reminders.js').Push } | null} services
+ *   null until all are set up */
 export function createApp(services) {
   if (!services) {
     return async (/** @type {Request} */ request) =>
@@ -64,7 +67,8 @@ export function createApp(services) {
         ? json({ open: false, email: null })
         : json({ error: 'closed' }, 503);
   }
-  const { redis, sendCode } = services;
+  const { redis, sendCode, push } = services;
+  const reminders = createReminders(redis, push);
 
   const count = (/** @type {string} */ key, /** @type {number} */ seconds) =>
     redis('EVAL', COUNT, 1, key, seconds);
@@ -160,6 +164,29 @@ export function createApp(services) {
       if (version > 0) return json({ version });
       const saved = await redis('GET', key);
       return json(saved ? JSON.parse(saved) : { version: 0, state: null }, 409);
+    },
+
+    async 'GET /api/reminder'() {
+      return json({ key: await reminders.publicKey() });
+    },
+
+    async 'PUT /api/reminder'(request, body) {
+      const reminder = readReminder(body, Date.now());
+      if (!reminder) return json({ error: 'reminder' }, 400);
+      const visitor = request.headers.get('x-real-ip') ?? 'unknown';
+      const allowed = (await count(`reminder:${sha256(visitor)}`, DAY)) <= REMINDER_LIMIT;
+      if (!allowed || !(await reminders.save(reminder))) return json({ error: 'limit' }, 429);
+      return json({ ok: true });
+    },
+
+    async 'DELETE /api/reminder'(_request, body) {
+      if (typeof body.endpoint === 'string') await reminders.remove(body.endpoint);
+      return json({ ok: true });
+    },
+
+    async 'GET /api/remind'() {
+      await reminders.run();
+      return json({ ok: true });
     },
   };
 

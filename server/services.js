@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import webpush from 'web-push';
 
 /**
  * Redis over HTTPS, as Upstash serves it.
@@ -58,11 +59,28 @@ export function gmail(user, pass) {
   };
 }
 
+/**
+ * Web Push, as the browsers' own push services expect it.
+ * @param {string} site where they can find who sends the notifications
+ * @returns {import('./reminders.js').Push}
+ */
+export const webPush = (site) => ({
+  createKeys: () => webpush.generateVAPIDKeys(),
+  send: (to, message, keys) =>
+    webpush.sendNotification(to, message, {
+      vapidDetails: { subject: site, ...keys },
+      // Late in the day it is no longer of use.
+      TTL: 4 * 60 * 60,
+      timeout: 10_000,
+    }),
+});
+
 /** The services named in the environment, or null while any of them is missing. */
 export function servicesFrom(/** @type {Record<string, string | undefined>} */ env) {
   const url = env.KV_REST_API_URL ?? env.UPSTASH_REDIS_REST_URL;
   const token = env.KV_REST_API_TOKEN ?? env.UPSTASH_REDIS_REST_TOKEN;
   const { GMAIL_USER, GMAIL_APP_PASSWORD } = env;
   if (!url || !token || !GMAIL_USER || !GMAIL_APP_PASSWORD) return null;
-  return { redis: connectRedis(url, token), sendCode: gmail(GMAIL_USER, GMAIL_APP_PASSWORD) };
+  const site = `https://${env.VERCEL_PROJECT_PRODUCTION_URL ?? 'example.com'}`;
+  return { redis: connectRedis(url, token), sendCode: gmail(GMAIL_USER, GMAIL_APP_PASSWORD), push: webPush(site) };
 }
