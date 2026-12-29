@@ -1,5 +1,6 @@
 import { DEFAULT_AUDIO, parseAudio, type AudioPrefs } from './audio.ts';
 import { addDays } from './dates.ts';
+import { mergeStates, sameLists } from './merge.ts';
 import { getSurah, SURAHS } from './quran.ts';
 
 export type Status = 'todo' | 'learning' | 'memorized';
@@ -49,6 +50,8 @@ export type Action =
   | { type: 'setWeak'; surah: number; ayah: number; weak: boolean }
   | { type: 'roundDone'; score: number }
   | { type: 'restore'; state: State }
+  /** What another device saved, with what both had before. */
+  | { type: 'merge'; base: State | null; there: State }
   | { type: 'setGoal'; goal: number }
   | { type: 'setAudio'; audio: Partial<AudioPrefs> }
   | { type: 'setLang'; lang: Lang }
@@ -214,6 +217,10 @@ export function reduce(state: State, action: Action): State {
       return action.score > state.bestRound ? { ...state, bestRound: action.score } : state;
     case 'restore':
       return action.state;
+    case 'merge': {
+      const merged = mergeStates(action.base, state, action.there);
+      return sameLists(merged, state) ? state : merged;
+    }
     case 'setGoal':
       return { ...state, dailyGoal: clampGoal(action.goal) };
     case 'setAudio':
