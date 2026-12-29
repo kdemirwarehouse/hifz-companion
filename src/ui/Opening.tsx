@@ -1,10 +1,9 @@
-import { useState } from 'react';
 import { useApp } from '../app-context.tsx';
 
 const SEEN_KEY = 'hifz-companion-opened';
 
 /** Once per visit: a reload in the middle of studying should not play it again. */
-function firstTime(): boolean {
+export function opensNow(): boolean {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   try {
     return sessionStorage.getItem(SEEN_KEY) === null;
@@ -17,12 +16,10 @@ function firstTime(): boolean {
  * A mushaf that opens over the app at launch. The app is already there underneath, and a tap skips
  * it. Its pages show plain lines rather than imitated text.
  */
-export function Opening() {
+export function Opening({ onDone }: { onDone: () => void }) {
   const { t } = useApp();
-  const [shown, setShown] = useState(firstTime);
-  if (!shown) return null;
   const close = () => {
-    setShown(false);
+    onDone();
     try {
       sessionStorage.setItem(SEEN_KEY, '1');
     } catch {

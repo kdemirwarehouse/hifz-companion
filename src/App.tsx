@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from './app-context.tsx';
 import { surahName } from './lib/i18n.ts';
 import { getSurah } from './lib/quran.ts';
@@ -10,11 +10,11 @@ import { ItemPage } from './pages/ItemPage.tsx';
 import { ListsPage } from './pages/ListsPage.tsx';
 import { PlayPage } from './pages/PlayPage.tsx';
 import { ReviewPage } from './pages/ReviewPage.tsx';
-import { TourPage } from './pages/TourPage.tsx';
+import { TourPage, welcome } from './pages/TourPage.tsx';
 import { WeakPage } from './pages/WeakPage.tsx';
 import { useRoute, type Route } from './router.ts';
 import { Icon } from './ui/parts.tsx';
-import { Opening } from './ui/Opening.tsx';
+import { Opening, opensNow } from './ui/Opening.tsx';
 import { PlayerBar, PlayerContext } from './ui/PlayerBar.tsx';
 import { usePlayer } from './ui/usePlayer.ts';
 
@@ -53,6 +53,10 @@ const TAB_PAGES: Record<'home' | 'lists' | 'play', Route['page'][]> = {
 export function App() {
   const { state, dispatch, t, saveFailed, undo, account } = useApp();
   const player = usePlayer(state.audio);
+  const [opening, setOpening] = useState(() => {
+    welcome(state);
+    return opensNow();
+  });
   const route = useRoute();
   const path = route.page === 'item' ? `item/${route.id}` : route.page;
   const dark = state.theme === 'dark';
@@ -101,15 +105,15 @@ export function App() {
   if (route.page === 'tour') {
     return (
       <>
-        <Opening />
-        <TourPage onClose={() => location.replace('#/')} />
+        {opening && <Opening onDone={() => setOpening(false)} />}
+        <TourPage waiting={opening} />
       </>
     );
   }
 
   return (
     <PlayerContext value={player}>
-      <Opening />
+      {opening && <Opening onDone={() => setOpening(false)} />}
       <header className="top">
         <a className="brand" href="#/">
           {t.appName}

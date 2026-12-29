@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useApp } from '../app-context.tsx';
+import type { State } from '../lib/state.ts';
+import { goBack } from '../router.ts';
 import { Icon } from '../ui/parts.tsx';
 import { tourSteps, type TourStep } from '../ui/tour-steps.tsx';
 
@@ -14,8 +16,21 @@ const readingTime = (step: TourStep) =>
   LOOK_MS +
   PER_LETTER_MS * [step.title, step.text ?? '', ...step.keys.map(([, does]) => does)].join('').length;
 
+const TOURED_KEY = 'hifz-companion-toured';
+
+/** Opens the tour for someone who has just arrived. Call it before the route is read. */
+export function welcome(state: State) {
+  try {
+    if (localStorage.getItem(TOURED_KEY) || state.items.length > 0) return;
+  } catch {
+    // Without storage it would come back at every visit.
+    return;
+  }
+  if (/^#?\/?$/.test(location.hash)) history.replaceState(null, '', '#/tour');
+}
+
 /** Shows what the keys of the app do, one feature at a time, like a story. */
-export function TourPage({ onClose }: { onClose: () => void }) {
+export function TourPage({ waiting }: { waiting: boolean }) {
   const { state, account, t } = useApp();
   const steps = tourSteps(t, state.lang, account.status !== 'closed');
   const [index, setIndex] = useState(0);
@@ -25,6 +40,14 @@ export function TourPage({ onClose }: { onClose: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const step = steps[index]!;
   const last = index === steps.length - 1;
+  const onClose = () => {
+    try {
+      localStorage.setItem(TOURED_KEY, '1');
+    } catch {
+      // Nothing to remember it with; see welcome().
+    }
+    goBack();
+  };
   const next = () => (last ? onClose() : setIndex(index + 1));
   const previous = () => setIndex(Math.max(0, index - 1));
 
@@ -65,7 +88,7 @@ export function TourPage({ onClose }: { onClose: () => void }) {
               <i
                 style={{
                   animationDuration: `${readingTime(step)}ms`,
-                  animationPlayState: paused || held ? 'paused' : 'running',
+                  animationPlayState: waiting || paused || held ? 'paused' : 'running',
                 }}
                 // The last feature stays until the person is ready to start.
                 onAnimationEnd={() => !last && next()}
