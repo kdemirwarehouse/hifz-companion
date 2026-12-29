@@ -26,7 +26,7 @@ function seeded(seed: number) {
 describe('Quran text', () => {
   it('is exactly the imported file', () => {
     const hash = createHash('sha256').update(JSON.stringify(text)).digest('hex');
-    expect(hash).toBe('bdd78c8a70a51035af82796084fcfe5c6a0b43b45197671fb558d63657645e9b');
+    expect(hash).toBe('a14a47bd433bdb184b096c6c7c9e20e609ffc77c84782c8c28edf2a7d1202383');
   });
   it('has the right number of surahs and ayahs', () => {
     expect(SURAHS).toHaveLength(114);

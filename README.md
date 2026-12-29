@@ -71,7 +71,7 @@ Built with React, TypeScript and Vite.
 
 ## Quran text
 
-The Arabic text is the **Tanzil** Uthmani text, included verbatim (CC BY 3.0,
+The Arabic text is the **Tanzil** text in modern (Simple) spelling, included verbatim (CC BY 3.0,
 © Tanzil Project, [tanzil.net](https://tanzil.net)). It must not be modified; a test checks its
 checksum. This edition has no pause (waqf) marks. See [SOURCES.md](src/data/SOURCES.md) for origin and
 verification.
