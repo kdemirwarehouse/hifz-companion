@@ -86,10 +86,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = state.theme;
     document.documentElement.lang = state.lang;
-    document.title = t.appName;
     const bar = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
-  }, [state.theme, state.lang, t]);
+  }, [state.theme, state.lang]);
 
   return (
     <Context.Provider value={{ state, dispatch, t, today, saveFailed }}>{children}</Context.Provider>

@@ -1,5 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useApp } from './app-context.tsx';
+import { surahName } from './lib/i18n.ts';
+import { getSurah } from './lib/quran.ts';
 import { AddPage } from './pages/AddPage.tsx';
 import { BackupPage } from './pages/BackupPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
@@ -38,13 +40,37 @@ export function App() {
   const path = route.page === 'item' ? `item/${route.id}` : route.page;
   const dark = state.theme === 'dark';
 
+  const surah =
+    route.page === 'item' ? state.items.find((i) => i.id === route.id)?.surah : undefined;
+  const title = {
+    home: '',
+    lists: t.lists,
+    add: t.addTitle,
+    review: t.reviewTitle,
+    play: t.playTitle,
+    backup: t.backupTitle,
+    weak: t.weakTitle,
+    item: surah ? surahName(getSurah(surah), state.lang) : '',
+  }[route.page];
+  useEffect(() => {
+    document.title = title ? `${title} · ${t.appName}` : t.appName;
+  }, [title, t]);
+
+  const shownPath = useRef(path);
   useEffect(() => {
     // Braces matter: newer browsers return a promise here, which React would call as a cleanup.
     scrollTo(0, 0);
+    if (shownPath.current === path) return;
+    shownPath.current = path;
+    // Tells screen readers a new page opened. The game has no heading until its text has loaded.
+    const target = document.querySelector<HTMLElement>('main h1') ?? document.querySelector('main');
+    target?.setAttribute('tabindex', '-1');
+    target?.focus({ preventScroll: true });
   }, [path]);
 
   const tab = (page: 'home' | 'lists' | 'play') => {
-    const active = route.page === page || (page === 'lists' && ['item', 'add', 'backup'].includes(route.page));
+    const under = { home: ['review', 'weak'], lists: ['item', 'add', 'backup'], play: [] }[page];
+    const active = route.page === page || under.includes(route.page);
     return (
       <a href={`#/${page === 'home' ? '' : page}`} aria-current={active ? 'page' : undefined}>
         <Icon name={page} />
@@ -60,11 +86,15 @@ export function App() {
           {t.appName}
         </a>
         <button
-          className="chip"
+          className="chip lang"
           aria-label={t.switchLang}
           onClick={() => dispatch({ type: 'setLang', lang: state.lang === 'tr' ? 'en' : 'tr' })}
         >
-          {state.lang === 'tr' ? 'EN' : 'TR'}
+          {(['tr', 'en'] as const).map((lang) => (
+            <span key={lang} className={state.lang === lang ? 'on' : undefined}>
+              {lang.toUpperCase()}
+            </span>
+          ))}
         </button>
         <button
           className="chip"
