@@ -6,7 +6,7 @@ const HOUR = 60 * 60 * 1000;
 const body = {
   subscription: { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'p', auth: 'a' } },
   lang: 'tr',
-  hour: 20,
+  time: 20 * 60,
   zone: 'Europe/Istanbul',
   days: { '2026-12-28': 1, '2026-12-29': 2, '2026-12-30': 5 },
 };
@@ -14,6 +14,9 @@ const body = {
 describe('reading a reminder', () => {
   it('accepts what the app sends', () => {
     expect(readReminder(body, 5)).toEqual({ ...body, seen: 5 });
+  });
+  it('accepts the whole hours of the first version', () => {
+    expect(readReminder({ ...body, time: undefined, hour: 7 }, 5)?.time).toBe(7 * 60);
   });
   it('refuses other addresses and broken values', () => {
     const endpoint = (/** @type {string} */ e) => ({ subscription: { ...body.subscription, endpoint: e } });
@@ -24,8 +27,10 @@ describe('reading a reminder', () => {
       endpoint('https://fcm.googleapis.com.evil.test/x'),
       endpoint('https://evil.test/#.push.apple.com'),
       { subscription: null },
-      { hour: 24 },
-      { hour: '20' },
+      { time: 24 * 60 },
+      { time: '1200' },
+      { time: 1.5 },
+      { time: undefined },
       { zone: 'Nowhere/City' },
       { days: { soon: 1 } },
       { days: { '2026-12-29': -1 } },
@@ -61,7 +66,7 @@ describe('sending reminders', () => {
       world.reminders.save(/** @type {any} */ (readReminder({ ...body, ...change }, world.now)));
   });
 
-  it('counts what waits, once a day, at the chosen hour', async () => {
+  it('counts what waits, once a day, at the chosen time', async () => {
     await world.save();
     await world.reminders.run();
     await world.reminders.run();
@@ -74,20 +79,28 @@ describe('sending reminders', () => {
     expect(world.sent[1][1]).toContain('Bugün 8 tekrarın');
   });
 
-  it('says nothing on a day without reviews or before the hour', async () => {
+  it('says nothing on a day without reviews or before the time', async () => {
     await world.save({ days: { '2026-12-30': 1 } });
     await world.reminders.run();
-    await world.save({ hour: 21 });
-    await world.pass(0.1);
+    // It is 20:05.
+    await world.save({ time: 20 * 60 + 20 });
+    await world.pass(0.2);
     expect(world.sent).toEqual([]);
-    await world.pass(1);
+    await world.pass(0.1);
     expect(world.sent).toHaveLength(1);
   });
 
   it('uses the time and language of the device', async () => {
-    await world.save({ zone: 'America/New_York', hour: 12, lang: 'en', days: { '2026-12-29': 1 } });
+    await world.save({ zone: 'America/New_York', time: 12 * 60, lang: 'en', days: { '2026-12-29': 1 } });
     await world.reminders.run();
     expect(world.sent[0][1]).toBe('You have 1 review today. A few minutes will do.');
+  });
+
+  it('still belongs to the day that ended just after midnight', async () => {
+    await world.save({ time: 23 * 60 + 55 });
+    await world.pass(4);
+    expect(world.sent).toHaveLength(1);
+    expect(world.sent[0][1]).toContain('3 tekrarın');
   });
 
   it('tries again after a failure and drops devices that are gone', async () => {
@@ -95,10 +108,10 @@ describe('sending reminders', () => {
     world.fail = 500;
     await world.reminders.run();
     world.fail = null;
-    await world.pass(1);
+    await world.pass(0.25);
     expect(world.sent).toHaveLength(1);
     world.fail = 410;
-    await world.pass(23);
+    await world.pass(23.75);
     expect(world.data.get('reminders').value).toBe('{}');
   });
 
