@@ -17,6 +17,12 @@ export interface Question extends AyahRef {
 
 export type Random = () => number;
 export const ROUND_LENGTH = 10;
+
+/** How a round went, by share: a tiny source can make a round shorter than usual. */
+export function roundResult(score: number, total: number): 'perfect' | 'good' | 'low' {
+  if (score === total) return 'perfect';
+  return score / total >= 0.7 ? 'good' : 'low';
+}
 const OPTIONS = 4;
 /** Longer following ayahs would make four options too much to read. */
 const MAX_NEXT_WORDS = 30;

@@ -8,7 +8,7 @@ import { readBackup, writeBackup } from './backup.ts';
 import { addDays, daysBetween } from './dates.ts';
 import { hiddenWords } from './hide.ts';
 import { currentStreak, getProgress, longestStreak, nextMilestone } from './progress.ts';
-import { buildIndex, makeQuestion, makeRound, ROUND_LENGTH, type Mode } from './quiz.ts';
+import { buildIndex, makeQuestion, makeRound, roundResult, ROUND_LENGTH, type Mode } from './quiz.ts';
 import { ayahText, basmala, searchSurahs, skeleton, SURAHS, TOTAL_AYAHS } from './quran.ts';
 import { dueItems, initialState, nextInterval, parseState, reduce, weakAyahs, type Action } from './state.ts';
 
@@ -263,6 +263,14 @@ describe('quiz', () => {
     }
     expect(made).toBeGreaterThan(16000);
   }, 60_000);
+  it('judges a round by share, not by a fixed count', () => {
+    expect(roundResult(10, 10)).toBe('perfect');
+    expect(roundResult(7, 10)).toBe('good');
+    expect(roundResult(6, 10)).toBe('low');
+    expect(roundResult(3, 4)).toBe('good');
+    expect(roundResult(4, 4)).toBe('perfect');
+    expect(roundResult(2, 4)).toBe('low');
+  });
   it('fills a round even from a tiny pool', () => {
     expect(makeRound(index, [{ surah: 108, ayah: 1 }], seeded(1))).toHaveLength(ROUND_LENGTH);
     expect(makeRound(index, [], seeded(1))).toEqual([]);

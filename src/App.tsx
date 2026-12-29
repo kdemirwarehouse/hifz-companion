@@ -42,7 +42,7 @@ const TAB_PAGES: Record<'home' | 'lists' | 'play', Route['page'][]> = {
 };
 
 export function App() {
-  const { state, dispatch, t, saveFailed } = useApp();
+  const { state, dispatch, t, saveFailed, undo } = useApp();
   const route = useRoute();
   const path = route.page === 'item' ? `item/${route.id}` : route.page;
   const dark = state.theme === 'dark';
@@ -118,6 +118,14 @@ export function App() {
         )}
         <Page route={route} />
       </main>
+      <div className="undo" role="status">
+        {undo && (
+          <p>
+            {undo.message}
+            <button onClick={undo.run}>{t.undo}</button>
+          </p>
+        )}
+      </div>
       <nav className="tabs">
         {tab('home')}
         {tab('lists')}

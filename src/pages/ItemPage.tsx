@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../app-context.tsx';
+import type { HideLevel } from '../lib/hide.ts';
 import { rangeLabel, surahName } from '../lib/i18n.ts';
 import { getSurah } from '../lib/quran.ts';
 import type { Status } from '../lib/state.ts';
@@ -11,6 +12,7 @@ export function ItemPage({ id }: { id: string }) {
   const { state, dispatch, t, today } = useApp();
   const item = state.items.find((i) => i.id === id);
   const [confirming, setConfirming] = useState(false);
+  const [level, setLevel] = useState<HideLevel>(0);
   const [upTo, setUpTo] = useState('');
   // Celebrate only what is completed on this visit, not entries opened already memorized.
   const [wasUnfinished, setWasUnfinished] = useState(false);
@@ -56,6 +58,8 @@ export function ItemPage({ id }: { id: string }) {
 
       <Mushaf
         range={item}
+        level={level}
+        onLevel={setLevel}
         mark={(n) => (
           <button
             className="ayah-mark"

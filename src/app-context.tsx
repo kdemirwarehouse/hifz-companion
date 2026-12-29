@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useReducer,
+  useRef,
   useState,
   type Dispatch,
   type ReactNode,
@@ -21,7 +22,13 @@ interface AppContext {
   t: Strings;
   today: string;
   saveFailed: boolean;
+  /** Like dispatch, but offers a way back for a few seconds. */
+  perform: (action: Action, message: string) => void;
+  /** What can be undone now, if anything. */
+  undo: { message: string; run: () => void } | null;
 }
+
+const UNDO_MS = 7000;
 
 const Context = createContext<AppContext | null>(null);
 
@@ -71,6 +78,8 @@ function useToday(): string {
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reduce, undefined, load);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [last, setLast] = useState<{ message: string; before: State; after: State } | null>(null);
+  const timer = useRef(0);
   const today = useToday();
   const t = STRINGS[state.lang];
 
@@ -90,8 +99,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
   }, [state.theme, state.lang]);
 
+  const perform = (action: Action, message: string) => {
+    const after = reduce(state, action);
+    dispatch({ type: 'restore', state: after });
+    setLast({ message, before: state, after });
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setLast(null), UNDO_MS);
+  };
+  // Going back would also drop anything done since, so the offer ends with the next change.
+  const undo =
+    last && last.after === state
+      ? {
+          message: last.message,
+          run: () => {
+            dispatch({ type: 'restore', state: last.before });
+            setLast(null);
+          },
+        }
+      : null;
+
   return (
-    <Context.Provider value={{ state, dispatch, t, today, saveFailed }}>{children}</Context.Provider>
+    <Context.Provider value={{ state, dispatch, t, today, saveFailed, perform, undo }}>
+      {children}
+    </Context.Provider>
   );
 }
 
