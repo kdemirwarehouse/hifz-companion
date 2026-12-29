@@ -13,6 +13,8 @@ import { ReviewPage } from './pages/ReviewPage.tsx';
 import { WeakPage } from './pages/WeakPage.tsx';
 import { useRoute, type Route } from './router.ts';
 import { Icon } from './ui/parts.tsx';
+import { PlayerBar, PlayerContext } from './ui/PlayerBar.tsx';
+import { usePlayer } from './ui/usePlayer.ts';
 
 function Page({ route }: { route: Route }) {
   switch (route.page) {
@@ -46,6 +48,7 @@ const TAB_PAGES: Record<'home' | 'lists' | 'play', Route['page'][]> = {
 
 export function App() {
   const { state, dispatch, t, saveFailed, undo, account } = useApp();
+  const player = usePlayer(state.audio);
   const route = useRoute();
   const path = route.page === 'item' ? `item/${route.id}` : route.page;
   const dark = state.theme === 'dark';
@@ -90,7 +93,7 @@ export function App() {
   };
 
   return (
-    <>
+    <PlayerContext value={player}>
       <header className="top">
         <a className="brand" href="#/">
           {t.appName}
@@ -139,11 +142,12 @@ export function App() {
           </p>
         )}
       </div>
+      <PlayerBar />
       <nav className="tabs">
         {tab('home')}
         {tab('lists')}
         {tab('play')}
       </nav>
-    </>
+    </PlayerContext>
   );
 }

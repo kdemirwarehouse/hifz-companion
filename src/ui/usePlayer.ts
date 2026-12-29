@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useApp } from '../app-context.tsx';
 import { audioUrl, nextPosition, RECITERS, silence, type AudioPrefs, type PlayPosition } from '../lib/audio.ts';
 import { surahName } from '../lib/i18n.ts';
@@ -11,13 +11,27 @@ export interface Player {
   /** Which repeat of the current ayah this is, from 1. */
   turn: number;
   paused: boolean;
+  /** Where the current ayah stands in the list being played. */
+  position: { index: number; count: number };
+  /** The page the playing was started from. */
+  source: string;
+  audio: RefObject<HTMLAudioElement | null>;
   loading: boolean;
   failed: boolean;
   play: (list: AyahRef[]) => void;
   pause: () => void;
   resume: () => void;
   stop: () => void;
+  /** Moves to another ayah of the list. Going back late in an ayah starts it again. */
+  skip: (by: number) => void;
+  /** Moves within the current ayah, in seconds. */
+  seek: (seconds: number) => void;
 }
+
+/** Going back within this time leads to the ayah before; later it repeats the current one. */
+const RESTART_AFTER_S = 3;
+
+const ACTIONS = ['play', 'pause', 'stop', 'previoustrack', 'nexttrack', 'seekto'] as const;
 
 /** A lost connection may never raise an error, so waiting this long counts as one. */
 const LOAD_LIMIT_MS = 20_000;
@@ -33,6 +47,8 @@ export function usePlayer(prefs: AudioPrefs): Player {
   latest.current = prefs;
   const [current, setCurrent] = useState<AyahRef | null>(null);
   const [turn, setTurn] = useState(1);
+  const [position, setPosition] = useState({ index: 0, count: 0 });
+  const [source, setSource] = useState('');
   const [paused, setPaused] = useState(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -43,6 +59,7 @@ export function usePlayer(prefs: AudioPrefs): Player {
     audio.current?.pause();
     holder.current?.pause();
     setCurrent(null);
+    setFailed(false);
     setPaused(false);
     setLoading(false);
   }, []);
@@ -74,6 +91,7 @@ export function usePlayer(prefs: AudioPrefs): Player {
       element.playbackRate = speed;
       setCurrent(ref);
       setTurn(at.turn);
+      setPosition({ index: at.index, count: list.length });
       setPaused(false);
       // Started by the same tap as the ayah. Without it only the media controls are missing.
       holder.current?.play().catch(() => {});
@@ -91,17 +109,34 @@ export function usePlayer(prefs: AudioPrefs): Player {
   const pause = useCallback(() => audio.current?.pause(), []);
   const resume = useCallback(() => start(true), [start]);
 
-  /** Jumps to another ayah of the list, from the phone's media controls. */
   const skip = useCallback(
     (by: number) => {
       if (!session.current) return;
       const { list, at } = session.current;
-      const index = Math.min(list.length - 1, Math.max(0, at.index + by));
+      const late = by < 0 && (audio.current?.currentTime ?? 0) > RESTART_AFTER_S;
+      const index = late ? at.index : Math.max(0, at.index + by);
+      if (index >= list.length) return;
       session.current = { list, at: { index, turn: 1 } };
       start();
     },
     [start],
   );
+
+  /** Tells the lock screen how far along the ayah is. */
+  const reportPosition = useCallback(() => {
+    const element = audio.current;
+    if (!element || !Number.isFinite(element.duration) || !('mediaSession' in navigator)) return;
+    navigator.mediaSession.setPositionState?.({
+      duration: element.duration,
+      position: Math.min(element.currentTime, element.duration),
+      playbackRate: element.playbackRate,
+    });
+  }, []);
+
+  const seek = useCallback((seconds: number) => {
+    const element = audio.current;
+    if (element && session.current) element.currentTime = seconds;
+  }, []);
 
   useEffect(() => {
     const element = new Audio();
@@ -109,7 +144,11 @@ export function usePlayer(prefs: AudioPrefs): Player {
     const silent = new Audio(URL.createObjectURL(silence()));
     silent.loop = true;
     holder.current = silent;
-    element.onplaying = () => setLoading(false);
+    element.onplaying = () => {
+      setLoading(false);
+      reportPosition();
+    };
+    element.onseeked = reportPosition;
     element.onwaiting = () => setLoading(true);
     element.onerror = fail;
     // Also reached when a call or unplugged headphones pause it. Ending an ayah is not a pause.
@@ -135,14 +174,14 @@ export function usePlayer(prefs: AudioPrefs): Player {
     };
     return () => {
       session.current = null;
-      element.onended = element.onplaying = element.onwaiting = null;
+      element.onended = element.onplaying = element.onwaiting = element.onseeked = null;
       element.onerror = element.onpause = element.onplay = null;
       element.pause();
       silent.pause();
       URL.revokeObjectURL(silent.src);
       audio.current = holder.current = null;
     };
-  }, [start, stop, fail]);
+  }, [start, stop, fail, reportPosition]);
 
   useEffect(() => {
     if (!loading) return;
@@ -174,14 +213,14 @@ export function usePlayer(prefs: AudioPrefs): Player {
     media.setActionHandler('stop', stop);
     media.setActionHandler('previoustrack', () => skip(-1));
     media.setActionHandler('nexttrack', () => skip(1));
+    media.setActionHandler('seekto', (e) => seek(e.seekTime ?? 0));
     return () => {
       media.metadata = null;
       media.playbackState = 'none';
-      for (const action of ['play', 'pause', 'stop', 'previoustrack', 'nexttrack'] as const) {
-        media.setActionHandler(action, null);
-      }
+      media.setPositionState?.();
+      for (const action of ACTIONS) media.setActionHandler(action, null);
     };
-  }, [playing, resume, pause, stop, skip]);
+  }, [playing, resume, pause, stop, skip, seek]);
   useEffect(() => {
     if (!title || !('mediaSession' in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({
@@ -197,11 +236,27 @@ export function usePlayer(prefs: AudioPrefs): Player {
     (list: AyahRef[]) => {
       if (list.length === 0) return;
       session.current = { list, at: { index: 0, turn: 1 } };
+      setSource(location.hash || '#/');
       setFailed(false);
       start();
     },
     [start],
   );
 
-  return { current, turn, paused, loading, failed, play, pause, resume, stop };
+  return {
+    current,
+    turn,
+    paused,
+    position,
+    source,
+    audio,
+    loading,
+    failed,
+    play,
+    pause,
+    resume,
+    stop,
+    skip,
+    seek,
+  };
 }

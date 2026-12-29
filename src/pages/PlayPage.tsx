@@ -5,7 +5,7 @@ import { ayahText, getSurah, SURAHS, type QuranText } from '../lib/quran.ts';
 import { buildIndex, makeRound, roundResult, type AyahRef, type Question } from '../lib/quiz.ts';
 import { weakAyahs } from '../lib/state.ts';
 import { Icon, SessionHead, Star, WithQuran } from '../ui/parts.tsx';
-import { usePlayer } from '../ui/usePlayer.ts';
+import { useSharedPlayer } from '../ui/PlayerBar.tsx';
 
 /** Long ayahs show only the words around the blank, so it is always on screen. */
 const CONTEXT_WORDS = 25;
@@ -168,15 +168,10 @@ function Game({ text, startWithWeak }: { text: QuranText; startWithWeak: boolean
 /** The ayahs missed in a round, to listen to or study. */
 function Missed({ text, ayahs }: { text: QuranText; ayahs: AyahRef[] }) {
   const { state, t } = useApp();
-  const player = usePlayer(state.audio);
+  const player = useSharedPlayer();
   return (
     <section className="missed">
       <h2>{t.missed}</h2>
-      {player.failed && (
-        <p className="warn" role="alert">
-          {t.audioError}
-        </p>
-      )}
       {ayahs.map((ref) => {
         const { surah, ayah } = ref;
         const playing = player.current?.surah === surah && player.current.ayah === ayah;

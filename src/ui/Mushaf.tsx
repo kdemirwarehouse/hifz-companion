@@ -5,7 +5,7 @@ import { hiddenWords, HIDE_LEVELS, type HideLevel } from '../lib/hide.ts';
 import { ayahText, basmala, type QuranText } from '../lib/quran.ts';
 import { rangeAyahs, type Range } from '../lib/state.ts';
 import { Icon, WithQuran } from './parts.tsx';
-import { usePlayer } from './usePlayer.ts';
+import { useSharedPlayer } from './PlayerBar.tsx';
 
 const SLOW = SPEEDS[1];
 
@@ -25,9 +25,14 @@ export function Mushaf(props: Props) {
 function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }) {
   const { state, dispatch, t } = useApp();
   const [panel, setPanel] = useState<'sound' | 'hide' | null>(null);
-  const player = usePlayer(state.audio);
+  const player = useSharedPlayer();
   const active = useRef<HTMLDivElement>(null);
-  const playing = player.current?.ayah;
+  const { current } = player;
+  // The recitation may come from another page; only an ayah shown here is marked.
+  const playing =
+    current?.surah === range.surah && current.ayah >= range.from && current.ayah <= range.to
+      ? current.ayah
+      : undefined;
   const refs = (ayahs: number[]) => ayahs.map((ayah) => ({ surah: range.surah, ayah }));
 
   useEffect(() => {
@@ -37,7 +42,7 @@ function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }
   const opening = range.from === 1 ? basmala(text, range.surah) : null;
   return (
     <>
-      <div className={playing ? 'listen on' : 'listen'}>
+      <div className="listen">
         <button
           className="btn small grow"
           onClick={() => {
@@ -47,23 +52,8 @@ function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }
           }}
         >
           <Icon name={playing && !player.paused ? 'pause' : 'listen'} />
-          {/* While playing, the row also holds the stop button and the count, so the icon speaks. */}
-          {playing ? (
-            <span className="sr">{player.paused ? t.resume : t.pause}</span>
-          ) : (
-            t.listenAll
-          )}
-          {playing && state.audio.repeat > 1 && (
-            <small>
-              {player.turn} / {state.audio.repeat}
-            </small>
-          )}
+          {!playing ? t.listenAll : player.paused ? t.resume : t.pause}
         </button>
-        {playing && (
-          <button className="chip" aria-label={t.stop} onClick={player.stop}>
-            <Icon name="stop" />
-          </button>
-        )}
         <button
           className="btn small quiet"
           aria-expanded={panel === 'sound'}
@@ -130,11 +120,6 @@ function Page({ text, range, level, onLevel, mark }: Props & { text: QuranText }
             ))}
           </div>
         </div>
-      )}
-      {player.failed && (
-        <p className="warn" role="alert">
-          {t.audioError}
-        </p>
       )}
       {level > 0 && <p className="hint">{t.hideHelp}</p>}
       <div className="mushaf" dir="rtl" lang="ar">
