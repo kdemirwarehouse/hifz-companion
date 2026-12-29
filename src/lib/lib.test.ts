@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import text from '../data/quran.json';
 import { audioUrl, ayahNumber, nextPosition, parseAudio, silence } from './audio.ts';
 import daily from '../data/daily.json';
-import { arabicOf, pickFor } from './daily.ts';
+import { pickFor } from './daily.ts';
 import { readBackup, writeBackup } from './backup.ts';
 import { addDays, daysBetween } from './dates.ts';
 import { hiddenWords } from './hide.ts';
@@ -205,13 +205,6 @@ describe('ayah and hadith of the day', () => {
     const days = daily.hadiths.map((_, i) => pickFor(daily.hadiths, addDays(today, i)).id);
     expect(new Set(days).size).toBe(daily.hadiths.length);
     expect(pickFor([1, 2, 3], '2025-12-31')).toBe(3);
-  });
-  it('finds the Arabic of the ayahs that Diyanet names', () => {
-    expect(arabicOf("Şu'arâ, 42/29", text)).toBe(ayahText(text, 42, 29));
-    expect(arabicOf('İnşirâh, 94/5-6', text)).toBe(`${ayahText(text, 94, 5)} ${ayahText(text, 94, 6)}`);
-    for (const unclear of ['Bakara', '115/1', '2/0', '2/287', '2/6-5', '2/3, 5', '2/3; 3/4']) {
-      expect(arabicOf(unclear, text)).toBeNull();
-    }
   });
 });
 

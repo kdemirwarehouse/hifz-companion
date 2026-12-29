@@ -33,10 +33,3 @@ edit it.** Only the verse and hadith selection and its order are ours.
 - Terms, read on 2026-12-29: <https://hadeethenc.com/en/api-docs> allows storing the content in apps
   for offline use with credit, unmodified, without unsuitable ads and never behind a paywall.
   QuranEnc.com asks for credit, the version number and unmodified text, and to keep up with new versions.
-
-## Diyanet's daily texts (not stored here)
-The Turkish ayah and hadith of the day can come from Diyanet's service at
-<https://awqatsalah.diyanet.gov.tr> (`server/diyanet.js`). Read on 2026-12-29: using it takes an account,
-given on a signed form. Diyanet states on <https://acikkaynakkuran-dev.diyanet.gov.tr> that it does not
-allow bulk copying or republishing of its contents, so **do not add its texts to this repository**
-without its written permission.
