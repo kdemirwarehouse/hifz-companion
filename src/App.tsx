@@ -34,6 +34,13 @@ function Page({ route }: { route: Route }) {
   }
 }
 
+/** The pages each tab stands for. */
+const TAB_PAGES: Record<'home' | 'lists' | 'play', Route['page'][]> = {
+  home: ['home', 'review', 'weak'],
+  lists: ['lists', 'item', 'add', 'backup'],
+  play: ['play'],
+};
+
 export function App() {
   const { state, dispatch, t, saveFailed } = useApp();
   const route = useRoute();
@@ -68,9 +75,8 @@ export function App() {
     target?.focus({ preventScroll: true });
   }, [path]);
 
-  const tab = (page: 'home' | 'lists' | 'play') => {
-    const under = { home: ['review', 'weak'], lists: ['item', 'add', 'backup'], play: [] }[page];
-    const active = route.page === page || under.includes(route.page);
+  const tab = (page: keyof typeof TAB_PAGES) => {
+    const active = TAB_PAGES[page].includes(route.page);
     return (
       <a href={`#/${page === 'home' ? '' : page}`} aria-current={active ? 'page' : undefined}>
         <Icon name={page} />
