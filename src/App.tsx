@@ -13,6 +13,7 @@ import { ReviewPage } from './pages/ReviewPage.tsx';
 import { WeakPage } from './pages/WeakPage.tsx';
 import { useRoute, type Route } from './router.ts';
 import { Icon } from './ui/parts.tsx';
+import { Opening } from './ui/Opening.tsx';
 import { PlayerBar, PlayerContext } from './ui/PlayerBar.tsx';
 import { usePlayer } from './ui/usePlayer.ts';
 
@@ -94,6 +95,7 @@ export function App() {
 
   return (
     <PlayerContext value={player}>
+      <Opening />
       <header className="top">
         <a className="brand" href="#/">
           {t.appName}
