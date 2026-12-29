@@ -16,6 +16,7 @@ import { useRoute, type Route } from './router.ts';
 import { Icon } from './ui/parts.tsx';
 import { Opening, opensNow } from './ui/Opening.tsx';
 import { PlayerBar, PlayerContext } from './ui/PlayerBar.tsx';
+import { ReminderSync } from './ui/Reminder.tsx';
 import { usePlayer } from './ui/usePlayer.ts';
 
 function Page({ route }: { route: Route }) {
@@ -162,6 +163,7 @@ export function App() {
           </p>
         )}
       </div>
+      <ReminderSync />
       <PlayerBar />
       <nav className="tabs">
         {tab('home')}

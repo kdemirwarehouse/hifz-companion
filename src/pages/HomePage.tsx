@@ -5,6 +5,7 @@ import { showList } from './ListsPage.tsx';
 import { dueItems, GOAL_LIMITS, weakAyahs } from '../lib/state.ts';
 import { DailySection } from '../ui/Daily.tsx';
 import { Mosaic } from '../ui/Mosaic.tsx';
+import { ReminderSetting } from '../ui/Reminder.tsx';
 import { Bar, Icon, ItemProgress, ItemTitle, Star } from '../ui/parts.tsx';
 
 /** The rest are one tap away, in the lists. */
@@ -110,6 +111,8 @@ export function HomePage() {
           <Icon name="check" /> {t.reviewNone}
         </p>
       )}
+
+      {state.items.length > 0 && <ReminderSetting />}
 
       {weak > 0 && (
         <section className="review-call weak-call">

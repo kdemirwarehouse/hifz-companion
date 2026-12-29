@@ -4,6 +4,7 @@ import text from '../data/quran.json';
 import { audioUrl, ayahNumber, nextPosition, parseAudio, silence } from './audio.ts';
 import daily from '../data/daily.json';
 import { booksOf, pickFor } from './daily.ts';
+import { dueDays } from './reminders.ts';
 import { loadTranslation } from './translation.ts';
 import { readBackup, writeBackup } from './backup.ts';
 import { addDays, daysBetween } from './dates.ts';
@@ -11,7 +12,9 @@ import { hiddenWords } from './hide.ts';
 import { currentStreak, getProgress, longestStreak, nextMilestone } from './progress.ts';
 import { buildIndex, makeQuestion, makeRound, roundResult, ROUND_LENGTH, type Mode } from './quiz.ts';
 import { ayahText, basmala, searchSurahs, skeleton, SURAHS, TOTAL_AYAHS } from './quran.ts';
-import { dueItems, initialState, nextInterval, parseState, reduce, weakAyahs, type Action } from './state.ts';
+import { dueItems, initialState, nextInterval, parseState, reduce, weakAyahs, type Action,
+  type Item,
+} from './state.ts';
 
 const today = '2026-12-27';
 const start = initialState('tr', 'light');
@@ -188,6 +191,14 @@ describe('progress', () => {
   it('has no milestone after the whole Quran', () => {
     expect(nextMilestone(0)).toEqual({ from: 0, to: 1 });
     expect(nextMilestone(6236)).toBeNull();
+  });
+});
+
+describe('reminders', () => {
+  it('counts reviews per day, with what is late on today', () => {
+    const item = (due: string | null, status: Item['status'] = 'memorized') => ({ due, status }) as Item;
+    const items = [item('2026-01-02'), item('2026-03-01'), item('2026-03-05'), item('2026-03-05'), item(null, 'todo')];
+    expect(dueDays(items, '2026-03-01')).toEqual({ '2026-03-01': 2, '2026-03-05': 2 });
   });
 });
 
