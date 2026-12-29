@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../app-context.tsx';
 import { backupName, readBackup, writeBackup, type Backup } from '../lib/backup.ts';
 import { getProgress } from '../lib/progress.ts';
-import { Icon } from '../ui/parts.tsx';
+import { Celebration, Icon } from '../ui/parts.tsx';
 
 function download(name: string, content: string) {
   const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
@@ -105,9 +105,7 @@ export function BackupPage() {
           </p>
         )}
         {result === 'restored' && (
-          <p className="celebrate" role="status">
-            {t.backupRestored}
-          </p>
+          <Celebration>{t.backupRestored}</Celebration>
         )}
       </section>
     </>

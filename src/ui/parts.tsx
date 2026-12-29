@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useApp, useQuran } from '../app-context.tsx';
 import { itemTotal, rangeLabel, surahName } from '../lib/i18n.ts';
 import { getSurah, type QuranText } from '../lib/quran.ts';
@@ -112,5 +112,26 @@ export function WithQuran({ children }: { children: (text: QuranText) => ReactNo
         {t.retry}
       </button>
     </div>
+  );
+}
+
+/** Matches the length of the "celebrate" animation. */
+const CELEBRATION_MS = 4000;
+
+/** Good news that shows itself once, then makes way. */
+export function Celebration({ children }: { children: ReactNode }) {
+  const message = useRef<HTMLParagraphElement>(null);
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    // The last ayah can be marked anywhere in a long surah, so bring the message into view.
+    message.current?.scrollIntoView({ block: 'nearest' });
+    const timer = setTimeout(() => setOver(true), CELEBRATION_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  if (over) return null;
+  return (
+    <p className="celebrate" role="status" ref={message}>
+      {children}
+    </p>
   );
 }

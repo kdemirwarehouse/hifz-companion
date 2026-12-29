@@ -5,12 +5,7 @@ import { getSurah } from '../lib/quran.ts';
 import type { Status } from '../lib/state.ts';
 import { go } from '../router.ts';
 import { Mushaf } from '../ui/Mushaf.tsx';
-import { Icon, ItemProgress } from '../ui/parts.tsx';
-
-/** The last ayah can be marked anywhere in a long surah, so bring the message into view. */
-const scrollToMessage = (element: HTMLElement | null) => {
-  element?.scrollIntoView({ block: 'nearest' });
-};
+import { Celebration, Icon, ItemProgress } from '../ui/parts.tsx';
 
 export function ItemPage({ id }: { id: string }) {
   const { state, dispatch, t, today } = useApp();
@@ -104,9 +99,7 @@ export function ItemPage({ id }: { id: string }) {
 
       <div className="stack">
         {item.status === 'memorized' && wasUnfinished && (
-          <p className="celebrate" role="status" ref={scrollToMessage}>
-            {t.completed(isWhole ? name : `${name}, ${range}`)}
-          </p>
+          <Celebration>{t.completed(isWhole ? name : `${name}, ${range}`)}</Celebration>
         )}
         {item.status === 'todo' && (
           <button className="btn" onClick={() => setStatus('learning')}>

@@ -694,11 +694,29 @@ select {
   font-size: 1.15rem;
   font-weight: 700;
   text-align: center;
-  animation: pop 0.5s ease-out;
+  overflow: hidden;
+  animation: celebrate 4s ease-out both;
 }
-@keyframes pop {
-  from {
+@keyframes celebrate {
+  0% {
     scale: 0.9;
+    opacity: 0;
+  }
+  12% {
+    scale: 1;
+    opacity: 1;
+  }
+  85% {
+    max-height: 8rem;
+    padding-block: 1rem;
+    margin-bottom: 0;
+    opacity: 1;
+  }
+  /* Closes its space gently, so the buttons below do not jump. */
+  100% {
+    max-height: 0;
+    padding-block: 0;
+    margin-bottom: -0.6rem;
     opacity: 0;
   }
 }
